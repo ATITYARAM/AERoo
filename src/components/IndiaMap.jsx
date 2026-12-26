@@ -12,7 +12,7 @@ export default function IndiaMap() {
     if (!map) return;
     map.flyTo({
       center: city.coordinates,
-      zoom: 7.4,
+      zoom: 9.99,
       pitch: 58,
       bearing: -8,
       offset: [-105, 0],
@@ -34,7 +34,7 @@ export default function IndiaMap() {
       fitBoundsOptions: { padding: 18, pitch: 58, bearing: -8, duration: 0 },
       maxBounds: [[65, 3], [100, 40]],
       minZoom: 3.1,
-      maxZoom: 8,
+      maxZoom: 10,
       pitch: 58,
       bearing: -8,
       antialias: true,
