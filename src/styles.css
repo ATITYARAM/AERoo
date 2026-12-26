@@ -24,3 +24,13 @@
 .map-view-reset:hover{background:#fff;transform:translateY(-1px)}
 .map-view-reset:focus-visible{outline:2px solid #3978c6;outline-offset:3px}
 @media(max-width:760px){.map-view-reset{top:14px;right:14px;width:40px;height:40px}}
+
+/* Floating AERO city pins: elevated label connected to its exact map coordinate */
+.aero-city-marker{position:relative;width:126px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none}
+.aero-city-marker__float{position:absolute;top:0;left:50%;width:126px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);animation:aero-pin-float 3s ease-in-out infinite}
+.aero-city-marker__label{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(65,151,220,.75);border-radius:7px;background:rgba(8,20,34,.94);color:#f4f9ff;box-shadow:0 0 14px rgba(45,151,235,.28),0 5px 18px rgba(0,0,0,.2);white-space:nowrap}
+.aero-city-marker__code{font:700 9px 'DM Sans',sans-serif;letter-spacing:1px;color:#82d7ff}
+.aero-city-marker__name{font:600 11px 'DM Sans',sans-serif}
+.aero-city-marker__stem{display:block;width:2px;height:48px;background:linear-gradient(to bottom,#62caff 0%,rgba(57,165,231,.8) 65%,rgba(57,165,231,.18) 100%);box-shadow:0 0 8px rgba(65,183,255,.65)}
+.aero-city-marker__ground{position:absolute;bottom:0;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#249fe9;box-shadow:0 0 0 4px rgba(36,159,233,.2),0 0 13px rgba(36,159,233,.85)}
+@keyframes aero-pin-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
