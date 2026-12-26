@@ -12,7 +12,7 @@ export default function IndiaMap() {
     if (!map) return;
     map.flyTo({
       center: city.coordinates,
-      zoom: 6.25,
+      zoom: 7.4,
       pitch: 58,
       bearing: -8,
       offset: [-105, 0],
@@ -34,7 +34,7 @@ export default function IndiaMap() {
       fitBoundsOptions: { padding: 18, pitch: 58, bearing: -8, duration: 0 },
       maxBounds: [[65, 3], [100, 40]],
       minZoom: 3.1,
-      maxZoom: 7,
+      maxZoom: 8,
       pitch: 58,
       bearing: -8,
       antialias: true,
@@ -106,15 +106,15 @@ export default function IndiaMap() {
       CITIES.forEach((city) => {
         const markerElement = document.createElement('button');
         markerElement.type = 'button';
-        markerElement.className = 'aero-city-pin';
+        markerElement.className = 'aero-city-name';
         markerElement.setAttribute('aria-label', city.name);
-        markerElement.title = `${city.name} (${city.code})`;
+        markerElement.textContent = city.name;
         markerElement.addEventListener('mouseenter', () => flyToCity(city));
         markerElement.addEventListener('focus', () => flyToCity(city));
 
         new maplibregl.Marker({
           element: markerElement,
-          anchor: 'bottom',
+          anchor: 'center',
         })
           .setLngLat(city.coordinates)
           .addTo(map);
