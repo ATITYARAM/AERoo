@@ -22,8 +22,9 @@ export default function IndiaMap() {
       bearing: -8,
       antialias: true,
       attributionControl: false,
-      dragRotate: false,
-      touchPitch: false,
+      dragRotate: true,
+      pitchWithRotate: true,
+      touchPitch: true,
       cooperativeGestures: true,
     });
     mapRef.current = map;
