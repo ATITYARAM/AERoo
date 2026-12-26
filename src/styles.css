@@ -60,3 +60,8 @@
 .aero-city-pin:hover{filter:drop-shadow(0 3px 6px rgba(20,105,180,.45));animation:none;transform:scale(1.12);outline:none}
 .aero-city-pin:focus-visible{outline:2px solid #145da0;outline-offset:4px;border-radius:50%}
 @keyframes aero-map-pin-hover{0%,100%{translate:0 0}50%{translate:0 -3px}}
+
+/* City-name-only map labels, anchored at each exact city coordinate */
+.aero-city-name{display:block;padding:3px 7px;border:0;border-radius:4px;background:rgba(255,255,255,.88);color:#26384a;font:600 11px 'DM Sans',sans-serif;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(20,35,50,.12);cursor:pointer}
+.aero-city-name:hover{background:#fff;color:#126bb2}
+.aero-city-name:focus-visible{outline:2px solid #3978c6;outline-offset:3px}
