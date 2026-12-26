@@ -34,3 +34,8 @@
 .aero-city-marker__stem{display:block;width:2px;height:48px;background:linear-gradient(to bottom,#62caff 0%,rgba(57,165,231,.8) 65%,rgba(57,165,231,.18) 100%);box-shadow:0 0 8px rgba(65,183,255,.65)}
 .aero-city-marker__ground{position:absolute;bottom:0;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#249fe9;box-shadow:0 0 0 4px rgba(36,159,233,.2),0 0 13px rgba(36,159,233,.85)}
 @keyframes aero-pin-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+
+/* Clean Google Maps-style city dots, centered on exact coordinates */
+.aero-city-dot{display:block;width:13px;height:13px;padding:0;border:2px solid #fff;border-radius:50%;background:#238be6;box-shadow:0 1px 5px rgba(0,0,0,.42),0 0 0 2px rgba(35,139,230,.24);cursor:pointer}
+.aero-city-dot:hover{transform:scale(1.2);background:#0875d1}
+.aero-city-dot:focus-visible{outline:2px solid #145da0;outline-offset:4px}
