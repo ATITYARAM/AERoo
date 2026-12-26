@@ -30,6 +30,14 @@ export default function IndiaMap() {
     });
     mapRef.current = map;
 
+    // Allow a 310° bearing range; keep the remaining 50° locked.
+    const MAX_BEARING = 130;
+    map.on('rotate', () => {
+      if (map.getBearing() > MAX_BEARING) {
+        map.setBearing(MAX_BEARING);
+      }
+    });
+
     map.on('load', () => {
       map.resize();
       map.fitBounds(indiaBounds, { padding: 18, pitch: 58, bearing: -8, duration: 0 });
