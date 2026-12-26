@@ -65,3 +65,11 @@
 .aero-city-name{display:block;padding:3px 7px;border:0;border-radius:4px;background:rgba(255,255,255,.88);color:#26384a;font:600 11px 'DM Sans',sans-serif;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(20,35,50,.12);cursor:pointer}
 .aero-city-name:hover{background:#fff;color:#126bb2}
 .aero-city-name:focus-visible{outline:2px solid #3978c6;outline-offset:3px}
+
+
+/* Lightweight map loading state */
+.aero-map-loading{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:rgba(247,248,250,.94);color:#172536;font-family:'DM Sans',sans-serif;pointer-events:none;transition:opacity .2s ease}
+.aero-map-loading strong{font-size:13px;font-weight:700;letter-spacing:.2px}
+.aero-map-loading>span:last-child{font-size:11px;color:#718096}
+.aero-map-loading__spinner{width:25px;height:25px;border:2px solid #d8e1ea;border-top-color:#2879bd;border-radius:50%;animation:aero-map-spin .75s linear infinite}
+@keyframes aero-map-spin{to{transform:rotate(360deg)}}
