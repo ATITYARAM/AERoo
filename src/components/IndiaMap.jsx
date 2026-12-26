@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { CITIES } from './map/data/cities';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -87,6 +88,32 @@ export default function IndiaMap() {
           'line-width': 2.5,
           'line-opacity': 0.98,
         },
+      });
+
+      // Read the city coordinates from the shared locations data file.
+      CITIES.forEach((city) => {
+        const markerElement = document.createElement('div');
+        markerElement.className = 'aero-city-marker';
+        markerElement.setAttribute('role', 'img');
+        markerElement.setAttribute('aria-label', city.name);
+
+        markerElement.innerHTML = `
+          <div class="aero-city-marker__float">
+            <div class="aero-city-marker__label">
+              <span class="aero-city-marker__code">${city.code}</span>
+              <span class="aero-city-marker__name">${city.name}</span>
+            </div>
+            <span class="aero-city-marker__stem"></span>
+          </div>
+          <span class="aero-city-marker__ground"></span>
+        `;
+
+        new maplibregl.Marker({
+          element: markerElement,
+          anchor: 'bottom',
+        })
+          .setLngLat(city.coordinates)
+          .addTo(map);
       });
 
     });
