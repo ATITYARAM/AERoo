@@ -90,27 +90,17 @@ export default function IndiaMap() {
         },
       });
 
-      // Read the city coordinates from the shared locations data file.
+      // Place compact markers directly on each city's geographic coordinate.
       CITIES.forEach((city) => {
-        const markerElement = document.createElement('div');
-        markerElement.className = 'aero-city-marker';
-        markerElement.setAttribute('role', 'img');
+        const markerElement = document.createElement('button');
+        markerElement.type = 'button';
+        markerElement.className = 'aero-city-dot';
         markerElement.setAttribute('aria-label', city.name);
-
-        markerElement.innerHTML = `
-          <div class="aero-city-marker__float">
-            <div class="aero-city-marker__label">
-              <span class="aero-city-marker__code">${city.code}</span>
-              <span class="aero-city-marker__name">${city.name}</span>
-            </div>
-            <span class="aero-city-marker__stem"></span>
-          </div>
-          <span class="aero-city-marker__ground"></span>
-        `;
+        markerElement.title = `${city.name} (${city.code})`;
 
         new maplibregl.Marker({
           element: markerElement,
-          anchor: 'bottom',
+          anchor: 'center',
         })
           .setLngLat(city.coordinates)
           .addTo(map);
