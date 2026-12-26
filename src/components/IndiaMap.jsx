@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { RotateCcw } from 'lucide-react';
 import { CITIES } from './map/data/cities';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -7,6 +6,21 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 export default function IndiaMap() {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
+
+  const flyToCity = (city) => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.flyTo({
+      center: city.coordinates,
+      zoom: 5.4,
+      pitch: 58,
+      bearing: -8,
+      duration: 2400,
+      curve: 1.45,
+      speed: 0.75,
+      essential: true,
+    });
+  };
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
@@ -24,20 +38,17 @@ export default function IndiaMap() {
       bearing: -8,
       antialias: true,
       attributionControl: false,
-      dragRotate: true,
-      pitchWithRotate: true,
-      touchPitch: true,
-      cooperativeGestures: true,
+      dragPan: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      scrollZoom: false,
+      boxZoom: false,
+      doubleClickZoom: false,
+      keyboard: false,
+      touchZoomRotate: false,
     });
     mapRef.current = map;
-
-    // Allow a 310° bearing range; keep the remaining 50° locked.
-    const MAX_BEARING = 130;
-    map.on('rotate', () => {
-      if (map.getBearing() > MAX_BEARING) {
-        map.setBearing(MAX_BEARING);
-      }
-    });
 
     map.on('load', () => {
       map.resize();
@@ -97,6 +108,8 @@ export default function IndiaMap() {
         markerElement.className = 'aero-city-dot';
         markerElement.setAttribute('aria-label', city.name);
         markerElement.title = `${city.name} (${city.code})`;
+        markerElement.addEventListener('mouseenter', () => flyToCity(city));
+        markerElement.addEventListener('focus', () => flyToCity(city));
 
         new maplibregl.Marker({
           element: markerElement,
@@ -114,28 +127,29 @@ export default function IndiaMap() {
     };
   }, []);
 
-  const resetMapView = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    map.stop();
-    map.fitBounds([[68.0, 6.0], [97.5, 37.5]], {
-      padding: 18,
-      pitch: 58,
-      bearing: -8,
-      duration: 650,
-    });
-  };
-
   return <div className="india-map-fullscreen">
     <div ref={mapContainer} className="india-map-canvas" />
-    <button
-      className="map-view-reset"
-      type="button"
-      onClick={resetMapView}
-      aria-label="Reset map view"
-      title="Reset map view"
-    >
-      <RotateCcw size={18} />
-    </button>
+    <section className="destination-city-panel" aria-label="Destination city">
+      <div className="destination-city-heading">
+        <span className="destination-city-kicker">EXPLORE INDIA</span>
+        <strong>Destination City</strong>
+      </div>
+      <div className="destination-city-list">
+        {CITIES.map((city) => (
+          <button
+            className="destination-city-item"
+            key={city.code}
+            type="button"
+            onMouseEnter={() => flyToCity(city)}
+            onFocus={() => flyToCity(city)}
+            onClick={() => flyToCity(city)}
+          >
+            <span className="destination-city-code">{city.code}</span>
+            <span>{city.name}</span>
+          </button>
+        ))}
+      </div>
+      <span className="destination-city-hint">HOVER TO FLY TO A CITY</span>
+    </section>
   </div>;
 }
