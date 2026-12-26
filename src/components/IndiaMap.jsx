@@ -102,23 +102,7 @@ export default function IndiaMap() {
         },
       });
 
-      // Place compact markers directly on each city's geographic coordinate.
-      CITIES.forEach((city) => {
-        const markerElement = document.createElement('button');
-        markerElement.type = 'button';
-        markerElement.className = 'aero-city-name';
-        markerElement.setAttribute('aria-label', city.name);
-        markerElement.textContent = city.name;
-        markerElement.addEventListener('mouseenter', () => flyToCity(city));
-        markerElement.addEventListener('focus', () => flyToCity(city));
 
-        new maplibregl.Marker({
-          element: markerElement,
-          anchor: 'center',
-        })
-          .setLngLat(city.coordinates)
-          .addTo(map);
-      });
 
     });
 
