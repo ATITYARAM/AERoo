@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CITIES } from './map/data/cities';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -6,6 +6,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 export default function IndiaMap() {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
+  const [mapLoading, setMapLoading] = useState(true);
+  const [mapSlow, setMapSlow] = useState(false);
 
   const flyToCity = (city) => {
     const map = mapRef.current;
@@ -37,7 +39,10 @@ export default function IndiaMap() {
       maxZoom: 10,
       pitch: 58,
       bearing: -8,
-      antialias: true,
+      antialias: false,
+      fadeDuration: 0,
+      refreshExpiredTiles: false,
+      maxTileCacheSize: 256,
       attributionControl: false,
       dragPan: false,
       dragRotate: false,
@@ -50,7 +55,12 @@ export default function IndiaMap() {
       touchZoomRotate: false,
     });
     mapRef.current = map;
-
+    const slowTimer = window.setTimeout(() => setMapSlow(true), 8000);
+    map.on('idle', () => {
+      setMapLoading(false);
+      setMapSlow(false);
+      window.clearTimeout(slowTimer);
+    });
     map.on('load', () => {
       map.resize();
       map.fitBounds(indiaBounds, { padding: 18, pitch: 58, bearing: -8, duration: 0 });
@@ -107,6 +117,7 @@ export default function IndiaMap() {
     });
 
     return () => {
+      window.clearTimeout(slowTimer);
       map.remove();
       mapRef.current = null;
     };
@@ -114,6 +125,11 @@ export default function IndiaMap() {
 
   return <div className="india-map-fullscreen">
     <div ref={mapContainer} className="india-map-canvas" />
+    {mapLoading && <div className="aero-map-loading" role="status" aria-live="polite">
+      <span className="aero-map-loading__spinner" />
+      <strong>{mapSlow ? 'Still loading map…' : 'Loading map…'}</strong>
+      <span>{mapSlow ? 'The map service is responding slowly. Please wait.' : 'Preparing India map tiles'}</span>
+    </div>}
     <section className="destination-city-panel" aria-label="Destination city">
       <div className="destination-city-heading">
         <span className="destination-city-kicker">EXPLORE INDIA</span>
