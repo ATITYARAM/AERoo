@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { RotateCcw } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -88,7 +89,28 @@ export default function IndiaMap() {
     };
   }, []);
 
+  const resetMapView = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.stop();
+    map.fitBounds([[68.0, 6.0], [97.5, 37.5]], {
+      padding: 18,
+      pitch: 58,
+      bearing: -8,
+      duration: 650,
+    });
+  };
+
   return <div className="india-map-fullscreen">
     <div ref={mapContainer} className="india-map-canvas" />
+    <button
+      className="map-view-reset"
+      type="button"
+      onClick={resetMapView}
+      aria-label="Reset map view"
+      title="Reset map view"
+    >
+      <RotateCcw size={18} />
+    </button>
   </div>;
 }
