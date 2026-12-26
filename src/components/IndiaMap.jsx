@@ -12,7 +12,7 @@ export default function IndiaMap() {
     const indiaBounds = [[68.0, 6.0], [97.5, 37.5]];
     const map = new maplibregl.Map({
       container: mapContainer.current,
-      style: 'https://tiles.openfreemap.org/styles/dark',
+      style: 'https://tiles.openfreemap.org/styles/positron',
       bounds: indiaBounds,
       fitBoundsOptions: { padding: 18, pitch: 58, bearing: -8, duration: 0 },
       maxBounds: [[65, 3], [100, 40]],
