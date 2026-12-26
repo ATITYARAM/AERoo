@@ -43,9 +43,9 @@ function App() {
 
     </aside>
     {mobileNav && <button className="scrim" onClick={()=>setMobileNav(false)} aria-label="Close menu"/>}
-    <main className="main-area">
-      <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>
-      <div className="content">
+    <main className={`main-area ${page==='map' ? 'map-only-layout' : ''}`}>
+      {page!=='map' && <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>}
+      <div className={page==='map' ? 'map-only-content' : 'content'}>
         {notice && <div className="toast">{notice}</div>}
         {page==='map' && <IndiaMap onBook={()=>go('search')}/>}
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')}/>}
@@ -54,7 +54,7 @@ function App() {
         {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('search')}/>}
         {page==='bookings' && <BookingsPage bookings={bookings} onNew={()=>go('search')} onView={b=>{setBooking(b);go('confirmation')}}/>}
       </div>
-      <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>
+      {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
   </div>;
 }
