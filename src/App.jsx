@@ -5,6 +5,8 @@ const flights = [
   { id:'AR 204', airline:'AERO AIR', code:'AA', from:'MAA', to:'DEL', depart:'06:20', arrive:'09:15', duration:'2h 55m', stops:'Non-stop', price:4890, seats:8 },
   { id:'AR 618', airline:'SKYWAYS', code:'SW', from:'MAA', to:'DEL', depart:'09:40', arrive:'12:35', duration:'2h 55m', stops:'Non-stop', price:5320, seats:12 },
   { id:'AR 730', airline:'NORTHSTAR', code:'NS', from:'MAA', to:'DEL', depart:'14:10', arrive:'17:25', duration:'3h 15m', stops:'Non-stop', price:4250, seats:5 },
+  { id:'AR 205', airline:'AERO AIR', code:'AA', from:'DEL', to:'MAA', depart:'07:15', arrive:'10:10', duration:'2h 55m', stops:'Non-stop', price:4750, seats:9 },
+  { id:'AR 619', airline:'SKYWAYS', code:'SW', from:'DEL', to:'MAA', depart:'12:30', arrive:'15:25', duration:'2h 55m', stops:'Non-stop', price:5180, seats:6 },
 ];
 
 const money = n => '₹' + n.toLocaleString('en-IN');
@@ -61,7 +63,7 @@ function SearchPage({search,update,onSearch}) {
   return <><PageHeading eyebrow="PLAN YOUR JOURNEY" title="Where to next?" description="Find a flight that fits your plans."/>
     <section className="hero-panel"><div className="panel-top"><div><span className="panel-kicker">FLIGHT SEARCH</span><h2>Your next journey starts here.</h2></div><span className="panel-icon"><Plane size={22}/></span></div>
       <div className="trip-switch"><button className={search.trip==='one-way'?'selected':''} onClick={()=>update('trip','one-way')}>One way</button><button className={search.trip==='round-trip'?'selected':''} onClick={()=>update('trip','round-trip')}>Round trip</button></div>
-      <div className="search-grid"><label className="field"><span>FROM</span><div><MapPin/><select value={search.from} onChange={e=>update('from',e.target.value)}><option>Chennai (MAA)</option><option>New Delhi (DEL)</option><option>Mumbai (BOM)</option><option>Bengaluru (BLR)</option></select></div></label>
+      <div className="search-grid"><label className="field"><span>FROM</span><div><MapPin/><select value={search.from} onChange={e=>update('from',e.target.value)}><option>Chennai (MAA)</option><option>New Delhi (DEL)</option></select></div></label>
       <button className="swap-button" title="Swap destinations" onClick={()=>{update('from',search.to);update('to',search.from)}}><ArrowLeftRight size={17}/></button>
       <label className="field"><span>TO</span><div><MapPin/><select value={search.to} onChange={e=>update('to',e.target.value)}><option>New Delhi (DEL)</option><option>Chennai (MAA)</option><option>Mumbai (BOM)</option><option>Bengaluru (BLR)</option></select></div></label>
       <label className="field"><span>DEPARTURE</span><div><CalendarDays/><input type="date" value={search.date} onChange={e=>update('date',e.target.value)}/></div></label>
