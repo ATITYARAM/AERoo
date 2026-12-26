@@ -38,7 +38,7 @@ function App() {
     <aside className={`sidebar ${mobileNav?'sidebar-open':''}`}>
       <div className="brand"><span className="brand-mark"><Plane size={19}/></span><span>AERO<small>FLIGHT RESERVATIONS</small></span></div>
       <div className="nav-label">MENU</div>
-      <button className={`nav-item ${page==='search'||page==='results'?'active':''}`} onClick={()=>go('search')}><Search size={17}/> Book a flight</button>
+      <button className={`nav-item ${page==='map'||page==='search'||page==='results'?'active':''}`} onClick={()=>go('search')}><Search size={17}/> Book a flight</button>
       <button className={`nav-item ${page==='bookings'?'active':''}`} onClick={()=>go('bookings')}><Ticket size={17}/> My bookings</button>
 
     </aside>
