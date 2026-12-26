@@ -39,11 +39,11 @@ function App() {
       <div className="nav-label">MENU</div>
       <button className={`nav-item ${page==='search'||page==='results'?'active':''}`} onClick={()=>go('search')}><Search size={17}/> Book a flight</button>
       <button className={`nav-item ${page==='bookings'?'active':''}`} onClick={()=>go('bookings')}><Ticket size={17}/> My bookings</button>
-      <div className="sidebar-bottom"><div className="help-card"><span className="help-dot"/> <div><b>Need assistance?</b><small>Our team is here to help.</small></div></div><div className="profile"><div className="avatar">G</div><div><b>Guest traveller</b><small>Guest account</small></div><LogOut size={16}/></div></div>
+
     </aside>
     {mobileNav && <button className="scrim" onClick={()=>setMobileNav(false)} aria-label="Close menu"/>}
     <main className="main-area">
-      <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)}>{mobileNav?<X/>:<Menu/>}</button><div className="breadcrumb">Reservations <ChevronRight size={14}/> <span>{page==='search'?'Search flights':page==='results'?'Flight results':page==='passenger'?'Passenger details':page==='confirmation'?'Booking confirmation':'My bookings'}</span></div><div className="top-actions"><span className="secure"><span/> Secure booking</span><div className="top-avatar">G</div></div></header>
+      <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>
       <div className="content">
         {notice && <div className="toast">{notice}</div>}
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')}/>}
@@ -70,8 +70,7 @@ function SearchPage({search,update,onSearch}) {
       <label className="field"><span>TRAVELLERS</span><div><Users/><select value={search.passengers} onChange={e=>update('passengers',Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} {n===1?'Adult':'Adults'}</option>)}</select></div></label></div>
       <button className="primary-button search-button" onClick={onSearch}><Search size={17}/> Search flights <ArrowRight size={17}/></button>
     </section>
-    <div className="section-row"><div><div className="eyebrow">TRAVEL WITH CONFIDENCE</div><h2>Everything you need, in one place.</h2></div></div>
-    <div className="feature-grid"><Feature icon={<Ticket/>} title="Easy reservations" text="A clear, simple booking experience from start to finish."/><Feature icon={<ShieldIcon/>} title="Secure by design" text="Your booking details stay organised and accessible."/><Feature icon={<Clock3/>} title="Quick planning" text="Compare flight times and fares at a glance."/></div>
+
   </>;
 }
 function ShieldIcon(){return <CircleCheck/>}
