@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import IndiaMap from './components/IndiaMap';
 import { Plane, ArrowLeftRight, CalendarDays, Users, Search, ArrowRight, Clock3, Luggage, Check, ChevronRight, Ticket, LayoutDashboard, LogOut, Menu, X, MapPin, CreditCard, CircleCheck, Plus, Minus } from 'lucide-react';
 
 const flights = [
@@ -13,7 +14,7 @@ const money = n => '₹' + n.toLocaleString('en-IN');
 const initialSearch = { from:'Chennai (MAA)', to:'New Delhi (DEL)', date:'2026-12-28', passengers:1, trip:'one-way' };
 
 function App() {
-  const [page,setPage] = useState('search');
+  const [page,setPage] = useState('map');
   const [search,setSearch] = useState(initialSearch);
   const [selected,setSelected] = useState(flights[0]);
   const [seat,setSeat] = useState('12A');
@@ -46,6 +47,7 @@ function App() {
       <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>
       <div className="content">
         {notice && <div className="toast">{notice}</div>}
+        {page==='map' && <IndiaMap onBook={()=>go('search')}/>}
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')}/>}
         {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('search')}/>}
         {page==='passenger' && <PassengerPage passenger={passenger} setPassenger={setPassenger} selected={selected} search={search} seat={seat} setSeat={setSeat} onBack={()=>go('results')} onContinue={reserve}/>}
