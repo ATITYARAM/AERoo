@@ -37,3 +37,6 @@ npm run preview
 - No real airline inventory, authentication, payment processing, or ticket issuance is connected.
 - Bookings are stored in React state and reset when the page reloads.
 - The next implementation stage can connect the UI to Spring Boot REST APIs and MySQL.
+
+
+The landing screen presents a full-viewport 3D India map beside the persistent navigation sidebar.
