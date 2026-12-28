@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CITIES } from './map/data/cities';
+import { Plane, ArrowRight } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -8,6 +9,8 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
   const mapRef = useRef(null);
   const [mapLoading, setMapLoading] = useState(true);
   const [mapSlow, setMapSlow] = useState(false);
+  const boardingCity = CITIES.find((city) => city.code === boardingCode) || CITIES[2];
+  const destinationCity = CITIES.find((city) => city.code === destinationCode) || CITIES[0];
 
   const flyToCity = (city) => {
     const map = mapRef.current;
@@ -125,6 +128,23 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
 
   return <div className="india-map-fullscreen">
     <div ref={mapContainer} className="india-map-canvas" />
+    <div className="map-route-titlebar" aria-label="Selected flight route">
+      <div className="map-route-city map-route-city--boarding">
+        <span className="map-route-eyebrow">BOARDING FROM</span>
+        <strong>{boardingCity.name}</strong>
+        <small>{boardingCity.code}</small>
+      </div>
+      <button className="map-route-book-button" type="button" onClick={onSearch}>
+        <Plane size={15} aria-hidden="true" />
+        <span>Book flight</span>
+        <ArrowRight size={14} aria-hidden="true" />
+      </button>
+      <div className="map-route-city map-route-city--destination">
+        <span className="map-route-eyebrow">DESTINATION</span>
+        <strong>{destinationCity.name}</strong>
+        <small>{destinationCity.code}</small>
+      </div>
+    </div>
     {mapLoading && <div className="aero-map-loading" role="status" aria-live="polite">
       <span className="aero-map-loading__spinner" />
       <strong>{mapSlow ? 'Still loading map…' : 'Loading map…'}</strong>
