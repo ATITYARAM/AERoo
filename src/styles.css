@@ -81,3 +81,8 @@
 .destination-city-item.city-selected{background:#eaf4fc;color:#126bb2}
 .destination-city-item.city-selected .destination-city-code{background:#d7ebfa;color:#126bb2}
 @media(max-width:760px){.boarding-city-panel{left:12px;right:auto;top:12px;width:174px;padding:11px}}
+
+
+/* Live database booking records */
+.booking-actions{display:flex;align-items:center;gap:9px}.live-bookings-table-wrap{width:100%;overflow:auto;border:1px solid #27354a;border-radius:10px;background:#101827}.live-bookings-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}.live-bookings-table th{padding:14px 16px;background:#172338;color:#9eb4d2;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid #30415a}.live-bookings-table td{padding:14px 16px;color:#dce5f2;font-size:11px;border-bottom:1px solid #263246}.live-bookings-table tbody tr:last-child td{border-bottom:0}.live-bookings-table tbody tr:hover{background:#16243a}.booking-actions .secondary-button{padding:10px 13px;border-radius:7px;font-size:10px}
+@media(max-width:760px){.booking-actions{gap:6px}.live-bookings-table th,.live-bookings-table td{padding:11px 12px}}
