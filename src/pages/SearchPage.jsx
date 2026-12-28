@@ -1,0 +1,16 @@
+import React from 'react';
+import { ArrowLeftRight, CalendarDays, Users, Search, ArrowRight, MapPin, Plane } from 'lucide-react';
+import PageHeading from '../components/PageHeading.jsx';
+function SearchPage({search,update,onSearch}) {
+  return <><PageHeading eyebrow="PLAN YOUR JOURNEY" title="Where to next?" description="Find a flight that fits your plans."/>
+    <section className="hero-panel"><div className="panel-top"><div><span className="panel-kicker">FLIGHT SEARCH</span><h2>Your next journey starts here.</h2></div><span className="panel-icon"><Plane size={22}/></span></div>
+      <div className="trip-switch"><button className={search.trip==='one-way'?'selected':''} onClick={()=>update('trip','one-way')}>One way</button><button className={search.trip==='round-trip'?'selected':''} onClick={()=>update('trip','round-trip')}>Round trip</button></div>
+      <div className="search-grid"><label className="field"><span>FROM</span><div><MapPin/><select value={search.from} onChange={e=>update('from',e.target.value)}><option>Chennai (MAA)</option><option>New Delhi (DEL)</option></select></div></label>
+      <button className="swap-button" title="Swap destinations" onClick={()=>{update('from',search.to);update('to',search.from)}}><ArrowLeftRight size={17}/></button>
+      <label className="field"><span>TO</span><div><MapPin/><select value={search.to} onChange={e=>update('to',e.target.value)}><option>New Delhi (DEL)</option><option>Chennai (MAA)</option><option>Mumbai (BOM)</option><option>Bengaluru (BLR)</option></select></div></label>
+      <label className="field"><span>DEPARTURE</span><div><CalendarDays/><input type="date" value={search.date} onChange={e=>update('date',e.target.value)}/></div></label>
+      <label className="field"><span>TRAVELLERS</span><div><Users/><select value={search.passengers} onChange={e=>update('passengers',Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} {n===1?'Adult':'Adults'}</option>)}</select></div></label></div>
+      <button className="primary-button search-button" onClick={onSearch}><Search size={17}/> Search flights <ArrowRight size={17}/></button>
+    </section></>;
+}
+export default SearchPage;
