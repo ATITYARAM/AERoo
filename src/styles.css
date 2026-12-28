@@ -115,3 +115,25 @@
 .map-route-book-button:focus-visible{outline:2px solid #145da0;outline-offset:3px}
 @media(max-width:1050px){.map-route-titlebar{top:365px;min-width:0;width:min(410px,calc(100% - 28px));gap:8px;padding:9px}.map-route-city{min-width:0;flex:1}.map-route-city strong{font-size:11px}.map-route-book-button{padding:0 9px}}
 @media(max-width:760px){.map-route-titlebar{top:310px;width:calc(100% - 24px);gap:6px}.map-route-eyebrow{font-size:6px}.map-route-city strong{font-size:10px}.map-route-city small{font-size:7px}.map-route-book-button{min-height:34px;font-size:9px;gap:5px}}
+
+
+/* Prevent selecting the same city for both ends of a route */
+.destination-city-item.city-unavailable,
+.destination-city-item:disabled{
+  opacity:.32;
+  cursor:not-allowed;
+  pointer-events:none;
+  background:transparent;
+  color:#7c8997;
+}
+.destination-city-item.city-unavailable .destination-city-code,
+.destination-city-item:disabled .destination-city-code{
+  background:#eef1f4;
+  color:#8794a1;
+}
+.map-route-book-button:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
