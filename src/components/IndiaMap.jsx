@@ -3,7 +3,7 @@ import { CITIES } from './map/data/cities';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-export default function IndiaMap() {
+export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL', onSelectBoarding, onSelectDestination, onSearch }) {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
   const [mapLoading, setMapLoading] = useState(true);
@@ -130,6 +130,28 @@ export default function IndiaMap() {
       <strong>{mapSlow ? 'Still loading map…' : 'Loading map…'}</strong>
       <span>{mapSlow ? 'The map service is responding slowly. Please wait.' : 'Preparing India map tiles'}</span>
     </div>}
+    <section className="destination-city-panel boarding-city-panel" aria-label="Boarding city">
+      <div className="destination-city-heading">
+        <span className="destination-city-kicker">START YOUR JOURNEY</span>
+        <strong>Boarding City</strong>
+      </div>
+      <div className="destination-city-list">
+        {CITIES.map((city) => (
+          <button
+            className={`destination-city-item ${boardingCode === city.code ? 'city-selected' : ''}`}
+            key={city.code}
+            type="button"
+            onMouseEnter={() => flyToCity(city)}
+            onFocus={() => flyToCity(city)}
+            onClick={() => { onSelectBoarding?.(city); flyToCity(city); }}
+          >
+            <span className="destination-city-code">{city.code}</span>
+            <span>{city.name}</span>
+          </button>
+        ))}
+      </div>
+      <span className="destination-city-hint">SELECT YOUR DEPARTURE CITY</span>
+    </section>
     <section className="destination-city-panel" aria-label="Destination city">
       <div className="destination-city-heading">
         <span className="destination-city-kicker">EXPLORE INDIA</span>
@@ -138,19 +160,20 @@ export default function IndiaMap() {
       <div className="destination-city-list">
         {CITIES.map((city) => (
           <button
-            className="destination-city-item"
+            className={`destination-city-item ${destinationCode === city.code ? 'city-selected' : ''}`}
             key={city.code}
             type="button"
             onMouseEnter={() => flyToCity(city)}
             onFocus={() => flyToCity(city)}
-            onClick={() => flyToCity(city)}
+            onClick={() => { onSelectDestination?.(city); flyToCity(city); }}
           >
             <span className="destination-city-code">{city.code}</span>
             <span>{city.name}</span>
           </button>
         ))}
       </div>
-      <span className="destination-city-hint">HOVER TO FLY TO A CITY</span>
+      <span className="destination-city-hint">SELECT YOUR ARRIVAL CITY</span>
+      <button className="map-search-flights" type="button" onClick={onSearch}>Find flights <span>→</span></button>
     </section>
   </div>;
 }
