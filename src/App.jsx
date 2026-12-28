@@ -23,6 +23,7 @@ function App() {
   const [liveBookings,setLiveBookings] = useState([]);
   const [bookingsLoading,setBookingsLoading] = useState(false);
   const [bookingsError,setBookingsError] = useState('');
+  const [bookingsRefresh,setBookingsRefresh] = useState(0);
   const [passenger,setPassenger] = useState({ name:'', email:'', phone:'', dob:'', gender:'Prefer not to say' });
   const [mobileNav,setMobileNav] = useState(false);
   const [notice,setNotice] = useState('');
@@ -42,7 +43,7 @@ function App() {
       .catch(error => { if (error.name !== 'AbortError') setBookingsError('Unable to load live bookings. Please try again.'); })
       .finally(() => { if (!controller.signal.aborted) setBookingsLoading(false); });
     return () => controller.abort();
-  }, [page]);
+  }, [page, bookingsRefresh]);
 
   const filteredFlights = useMemo(() => flights.filter(f => f.from === (search.from.includes('Chennai')?'MAA':'DEL') && f.to === (search.to.includes('New Delhi')?'DEL':'MAA')), [search]);
   const go = p => { setPage(p); setMobileNav(false); setNotice(''); window.scrollTo({top:0,behavior:'smooth'}); };
@@ -78,7 +79,7 @@ function App() {
         {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('map')}/>}
         {page==='passenger' && <PassengerPage passenger={passenger} setPassenger={setPassenger} selected={selected} search={search} seat={seat} setSeat={setSeat} onBack={()=>go('results')} onContinue={reserve}/>}
         {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('map')}/>}
-        {page==='bookings' && <BookingsPage bookings={liveBookings} loading={bookingsLoading} error={bookingsError} onRefresh={()=>go('bookings')} onNew={()=>go('map')}/>}
+        {page==='bookings' && <BookingsPage bookings={liveBookings} loading={bookingsLoading} error={bookingsError} onRefresh={()=>setBookingsRefresh(value=>value+1)} onNew={()=>go('map')}/>}
       </div>
       {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
