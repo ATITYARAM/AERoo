@@ -1,10 +1,11 @@
 package com.aero.bookings;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,16 +29,21 @@ public class BookingsController {
 
     @GetMapping
     public List<Map<String, Object>> getBookings() {
-        return jdbcTemplate.queryForList("SELECT * FROM bookings")
-                .stream()
-                .map(row -> row.entrySet().stream()
-                        .filter(entry -> !PRIVATE_COLUMNS.contains(
-                                entry.getKey().toLowerCase(Locale.ROOT)))
-                        .collect(Collectors.toMap(
-                                Map.Entry::getKey,
-                                Map.Entry::getValue,
-                                (first, second) -> first,
-                                java.util.LinkedHashMap::new)))
-                .toList();
+        List<Map<String, Object>> databaseRows =
+                jdbcTemplate.queryForList("SELECT * FROM bookings");
+        List<Map<String, Object>> publicRows = new ArrayList<>();
+
+        for (Map<String, Object> databaseRow : databaseRows) {
+            Map<String, Object> publicRow = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> column : databaseRow.entrySet()) {
+                String columnName = column.getKey().toLowerCase(Locale.ROOT);
+                if (!PRIVATE_COLUMNS.contains(columnName)) {
+                    publicRow.put(column.getKey(), column.getValue());
+                }
+            }
+            publicRows.add(publicRow);
+        }
+
+        return publicRows;
     }
 }
