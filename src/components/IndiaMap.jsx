@@ -150,8 +150,6 @@ export default function IndiaMap({ destinationCode = 'DEL', onSelectDestination,
           </button>
         ))}
       </div>
-      <span className="destination-city-hint">SELECT YOUR ARRIVAL CITY</span>
-      <button className="map-search-flights" type="button" onClick={onSearch}>Find flights <span>→</span></button>
     </section>
   </div>;
 }
