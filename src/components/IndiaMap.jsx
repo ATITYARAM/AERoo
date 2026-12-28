@@ -134,7 +134,7 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
         <strong>{boardingCity.name}</strong>
         <small>{boardingCity.code}</small>
       </div>
-      <button className="map-route-book-button" type="button" onClick={onSearch}>
+      <button className="map-route-book-button" type="button" onClick={onSearch} disabled={boardingCode === destinationCode}>
         <Plane size={15} aria-hidden="true" />
         <span>Book flight</span>
         <ArrowRight size={14} aria-hidden="true" />
@@ -158,12 +158,14 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
       <div className="destination-city-list">
         {CITIES.map((city) => (
           <button
-            className={`destination-city-item ${boardingCode === city.code ? 'city-selected' : ''}`}
+            className={`destination-city-item ${boardingCode === city.code ? 'city-selected' : ''} ${destinationCode === city.code ? 'city-unavailable' : ''}`}
             key={city.code}
             type="button"
-            onMouseEnter={() => flyToCity(city)}
-            onFocus={() => flyToCity(city)}
-            onClick={() => { onSelectBoarding?.(city); flyToCity(city); }}
+            disabled={destinationCode === city.code}
+            aria-label={destinationCode === city.code ? `${city.name} is already selected as destination` : `Select ${city.name} as boarding city`}
+            onMouseEnter={() => { if (destinationCode !== city.code) flyToCity(city); }}
+            onFocus={() => { if (destinationCode !== city.code) flyToCity(city); }}
+            onClick={() => { if (destinationCode === city.code) return; onSelectBoarding?.(city); flyToCity(city); }}
           >
             <span className="destination-city-code">{city.code}</span>
             <span>{city.name}</span>
@@ -179,12 +181,14 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
       <div className="destination-city-list">
         {CITIES.map((city) => (
           <button
-            className={`destination-city-item ${destinationCode === city.code ? 'city-selected' : ''}`}
+            className={`destination-city-item ${destinationCode === city.code ? 'city-selected' : ''} ${boardingCode === city.code ? 'city-unavailable' : ''}`}
             key={city.code}
             type="button"
-            onMouseEnter={() => flyToCity(city)}
-            onFocus={() => flyToCity(city)}
-            onClick={() => { onSelectDestination?.(city); flyToCity(city); }}
+            disabled={boardingCode === city.code}
+            aria-label={boardingCode === city.code ? `${city.name} is already selected as boarding city` : `Select ${city.name} as destination city`}
+            onMouseEnter={() => { if (boardingCode !== city.code) flyToCity(city); }}
+            onFocus={() => { if (boardingCode !== city.code) flyToCity(city); }}
+            onClick={() => { if (boardingCode === city.code) return; onSelectDestination?.(city); flyToCity(city); }}
           >
             <span className="destination-city-code">{city.code}</span>
             <span>{city.name}</span>
