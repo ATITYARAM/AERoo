@@ -56,12 +56,12 @@ export default function IndiaMap() {
     });
     mapRef.current = map;
     const slowTimer = window.setTimeout(() => setMapSlow(true), 8000);
-    map.on('idle', () => {
+    map.on('load', () => {
+      // Reveal the map as soon as its style is ready; vector tiles continue
+      // loading progressively instead of blocking the whole screen until idle.
       setMapLoading(false);
       setMapSlow(false);
       window.clearTimeout(slowTimer);
-    });
-    map.on('load', () => {
       map.resize();
       map.fitBounds(indiaBounds, { padding: 18, pitch: 58, bearing: -8, duration: 0 });
 
