@@ -24,7 +24,7 @@ const pageFromPath = () => {
     const restoredPath = '/AERoo' + (requestedRoute === '/' ? '/' : requestedRoute);
     window.history.replaceState({}, '', restoredPath);
   }
-  const path = window.location.pathname.replace(/\\/$/, '') || '/';
+  const path = window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) || '/' : window.location.pathname;
   const base = '/AERoo';
   const route = path.startsWith(base) ? path.slice(base.length) || '/' : path;
   return Object.entries(ROUTES).find(([, value]) => value === route)?.[0] || 'map';
