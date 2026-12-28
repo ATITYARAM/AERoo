@@ -19,6 +19,11 @@ const flights = [
 const money = n => '₹' + n.toLocaleString('en-IN');
 const ROUTES = { map: '/', bookings: '/booking', search: '/search', results: '/flights', passenger: '/passenger', confirmation: '/confirmation' };
 const pageFromPath = () => {
+  const requestedRoute = new URLSearchParams(window.location.search).get('route');
+  if (requestedRoute) {
+    const restoredPath = '/AERoo' + (requestedRoute === '/' ? '/' : requestedRoute);
+    window.history.replaceState({}, '', restoredPath);
+  }
   const path = window.location.pathname.replace(/\\/$/, '') || '/';
   const base = '/AERoo';
   const route = path.startsWith(base) ? path.slice(base.length) || '/' : path;
