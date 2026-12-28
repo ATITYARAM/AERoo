@@ -74,16 +74,4 @@
 .aero-map-loading__spinner{width:25px;height:25px;border:2px solid #d8e1ea;border-top-color:#2879bd;border-radius:50%;animation:aero-map-spin .75s linear infinite}
 @keyframes aero-map-spin{to{transform:rotate(360deg)}}
 
-/* Boarding and destination selectors on the map */
-.boarding-city-panel{left:20px;right:auto}
-.destination-city-item.city-selected{background:#e7f2fc;color:#126bb2}
-.destination-city-item.city-selected .destination-city-code{background:#d4e9fa;color:#126bb2}
-.map-search-flights{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding:10px 11px;border:0;border-radius:6px;background:#173f68;color:#fff;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
-.map-search-flights:hover{background:#205783}
-@media(max-width:760px){
- .boarding-city-panel{left:12px;right:auto;width:164px;top:12px}
- .destination-city-panel:not(.boarding-city-panel){right:12px;top:12px;width:164px}
- .destination-city-panel{padding:10px}
- .destination-city-item{gap:6px;font-size:10px}
- .destination-city-code{width:27px}
-}
+
