@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import IndiaMap from './components/IndiaMap';
 import { Plane, ArrowLeftRight, CalendarDays, Users, Search, ArrowRight, Clock3, Luggage, Check, ChevronRight, Ticket, LayoutDashboard, LogOut, Menu, X, MapPin, CreditCard, CircleCheck, Plus, Minus } from 'lucide-react';
 
@@ -11,6 +11,7 @@ const flights = [
 ];
 
 const money = n => '₹' + n.toLocaleString('en-IN');
+const API_BASE = 'https://aero-api-production-4ea0a17b.up.railway.app';
 const initialSearch = { from:'Chennai (MAA)', to:'New Delhi (DEL)', date:'2026-12-28', passengers:1, trip:'one-way' };
 
 function App() {
@@ -19,10 +20,29 @@ function App() {
   const [selected,setSelected] = useState(flights[0]);
   const [seat,setSeat] = useState('12A');
   const [bookings,setBookings] = useState([]);
+  const [liveBookings,setLiveBookings] = useState([]);
+  const [bookingsLoading,setBookingsLoading] = useState(false);
+  const [bookingsError,setBookingsError] = useState('');
   const [passenger,setPassenger] = useState({ name:'', email:'', phone:'', dob:'', gender:'Prefer not to say' });
   const [mobileNav,setMobileNav] = useState(false);
   const [notice,setNotice] = useState('');
   const [booking,setBooking] = useState(null);
+
+  useEffect(() => {
+    if (page !== 'bookings') return;
+    const controller = new AbortController();
+    setBookingsLoading(true);
+    setBookingsError('');
+    fetch(`${API_BASE}/api/bookings`, { signal: controller.signal, cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error(`Bookings service returned ${response.status}`);
+        return response.json();
+      })
+      .then(rows => setLiveBookings(Array.isArray(rows) ? rows : []))
+      .catch(error => { if (error.name !== 'AbortError') setBookingsError('Unable to load live bookings. Please try again.'); })
+      .finally(() => { if (!controller.signal.aborted) setBookingsLoading(false); });
+    return () => controller.abort();
+  }, [page]);
 
   const filteredFlights = useMemo(() => flights.filter(f => f.from === (search.from.includes('Chennai')?'MAA':'DEL') && f.to === (search.to.includes('New Delhi')?'DEL':'MAA')), [search]);
   const go = p => { setPage(p); setMobileNav(false); setNotice(''); window.scrollTo({top:0,behavior:'smooth'}); };
@@ -39,7 +59,7 @@ function App() {
       <div className="brand"><span className="brand-mark"><Plane size={19}/></span><span>AERO<small>FLIGHT RESERVATIONS</small></span></div>
       <div className="nav-label">MENU</div>
       <button className={`nav-item ${page==='map'||page==='search'||page==='results'?'active':''}`} onClick={()=>go('map')}><Search size={17}/> Book a flight</button>
-      <button className={`nav-item ${page==='bookings'?'active':''}`} onClick={()=>go('bookings')}><Ticket size={17}/> My bookings</button>
+      <button className={`nav-item ${page==='bookings'?'active':''}`} onClick={()=>go('bookings')}><Ticket size={17}/> Booking</button>
 
     </aside>
     {mobileNav && <button className="scrim" onClick={()=>setMobileNav(false)} aria-label="Close menu"/>}
@@ -58,7 +78,7 @@ function App() {
         {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('map')}/>}
         {page==='passenger' && <PassengerPage passenger={passenger} setPassenger={setPassenger} selected={selected} search={search} seat={seat} setSeat={setSeat} onBack={()=>go('results')} onContinue={reserve}/>}
         {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('map')}/>}
-        {page==='bookings' && <BookingsPage bookings={bookings} onNew={()=>go('map')} onView={b=>{setBooking(b);go('confirmation')}}/>}
+        {page==='bookings' && <BookingsPage bookings={liveBookings} loading={bookingsLoading} error={bookingsError} onRefresh={()=>go('bookings')} onNew={()=>go('map')}/>}
       </div>
       {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
@@ -105,7 +125,11 @@ function ConfirmationPage({booking,onBookings,onNew}) {
   return <div className="confirmation-wrap"><div className="success-icon"><Check size={30}/></div><div className="eyebrow">RESERVATION CREATED</div><h1>You're all set.</h1><p className="muted">Your demo reservation has been confirmed. Keep your booking reference handy.</p><div className="ticket-card"><div className="ticket-top"><div className="brand small-brand"><span className="brand-mark"><Plane size={15}/></span>AERO</div><span className="confirmed"><span/> CONFIRMED</span></div><div className="pnr-block"><small>BOOKING REFERENCE / PNR</small><strong>{booking.pnr}</strong></div><div className="ticket-route"><div><small>FROM</small><strong>{booking.flight.from}</strong><span>{booking.flight.depart}</span></div><Plane className="ticket-plane"/><div className="align-right"><small>TO</small><strong>{booking.flight.to}</strong><span>{booking.flight.arrive}</span></div></div><div className="ticket-details"><div><small>PASSENGER</small><b>{booking.passenger.name}</b></div><div><small>FLIGHT</small><b>{booking.flight.id}</b></div><div><small>DATE</small><b>{booking.date}</b></div><div><small>SEAT</small><b>{booking.seat}</b></div></div><div className="ticket-total"><span>DEMO TOTAL</span><b>{money(booking.flight.price)}</b></div></div><div className="confirmation-actions"><button className="primary-button" onClick={onBookings}>View my bookings <ArrowRight size={16}/></button><button className="secondary-button" onClick={onNew}>Book another flight</button></div><p className="demo-note">This is a frontend demonstration. No real airline booking or payment has taken place.</p></div>;
 }
 
-function BookingsPage({bookings,onNew,onView}) {
-  return <><PageHeading eyebrow="YOUR TRAVEL" title="My bookings" description="Your reservations, all in one place."/><div className="bookings-toolbar"><span>{bookings.length} reservation(s)</span><button className="primary-button" onClick={onNew}><Plus size={16}/> New booking</button></div>{bookings.length===0?<div className="empty-state"><div className="empty-icon"><Ticket/></div><h2>No bookings yet</h2><p className="muted">Your confirmed reservations will appear here.</p><button className="secondary-button" onClick={onNew}>Explore flights</button></div>:<div className="booking-list">{bookings.map((b,i)=><article className="booking-row" key={b.pnr}><div className="airline-logo">{b.flight.code}</div><div className="booking-main"><b>{b.flight.from} <ArrowRight size={14}/> {b.flight.to}</b><small>{b.flight.airline} · {b.flight.id} · {b.date}</small></div><span className="confirmed"><span/> {b.status}</span><div className="fare">{money(b.flight.price)}</div><button className="small-button" onClick={()=>onView(b)}>Details <ChevronRight size={14}/></button></article>)}</div>}</>;
+function BookingsPage({bookings,loading,error,onRefresh,onNew}) {
+  const columns = bookings.length ? Object.keys(bookings[0]) : [];
+  const formatKey = key => key.replace(/_/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase());
+  const formatValue = value => value == null || value === '' ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  return <><PageHeading eyebrow="RESERVATION RECORDS" title="Booking" description="Live records retrieved directly from the AERO bookings database."/><div className="bookings-toolbar"><span>{loading ? 'Refreshing records…' : `${bookings.length} database record(s)`}</span><div className="booking-actions"><button className="secondary-button" onClick={onRefresh}>Refresh</button><button className="primary-button" onClick={onNew}><Plus size={16}/> New booking</button></div></div>{error?<div className="empty-state"><h2>Could not load bookings</h2><p className="muted">{error}</p><button className="secondary-button" onClick={onRefresh}>Try again</button></div>:loading?<div className="empty-state"><div className="empty-icon"><Ticket/></div><h2>Loading live records</h2><p className="muted">Connecting to the bookings database…</p></div>:bookings.length===0?<div className="empty-state"><div className="empty-icon"><Ticket/></div><h2>No booking records</h2><p className="muted">The bookings table currently has no records.</p><button className="secondary-button" onClick={onNew}>Book a flight</button></div>:<div className="live-bookings-table-wrap"><table className="live-bookings-table"><thead><tr>{columns.map(column=><th key={column}>{formatKey(column)}</th>)}</tr></thead><tbody>{bookings.map((row,index)=><tr key={row.booking_id ?? row.id ?? index}>{columns.map(column=><td key={column}>{formatValue(row[column])}</td>)}</tr>)}</tbody></table></div>}</>;
 }
+
 export default App;
