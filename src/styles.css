@@ -75,3 +75,9 @@
 @keyframes aero-map-spin{to{transform:rotate(360deg)}}
 
 
+
+/* Boarding menu mirrors the destination selector on the opposite side */
+.boarding-city-panel{left:20px;right:auto}
+.destination-city-item.city-selected{background:#eaf4fc;color:#126bb2}
+.destination-city-item.city-selected .destination-city-code{background:#d7ebfa;color:#126bb2}
+@media(max-width:760px){.boarding-city-panel{left:12px;right:auto;top:12px;width:174px;padding:11px}}
