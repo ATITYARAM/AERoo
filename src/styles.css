@@ -86,3 +86,32 @@
 /* Live database booking records */
 .booking-actions{display:flex;align-items:center;gap:9px}.live-bookings-table-wrap{width:100%;overflow:auto;border:1px solid #27354a;border-radius:10px;background:#101827}.live-bookings-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}.live-bookings-table th{padding:14px 16px;background:#172338;color:#9eb4d2;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid #30415a}.live-bookings-table td{padding:14px 16px;color:#dce5f2;font-size:11px;border-bottom:1px solid #263246}.live-bookings-table tbody tr:last-child td{border-bottom:0}.live-bookings-table tbody tr:hover{background:#16243a}.booking-actions .secondary-button{padding:10px 13px;border-radius:7px;font-size:10px}
 @media(max-width:760px){.booking-actions{gap:6px}.live-bookings-table th,.live-bookings-table td{padding:11px 12px}}
+
+
+/* Centered route title bar: boarding city | book action | destination city */
+.map-route-titlebar{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:6;
+  display:flex;align-items:center;justify-content:center;gap:13px;
+  min-width:410px;padding:10px 12px;border:1px solid rgba(45,68,94,.16);
+  border-radius:12px;background:rgba(255,255,255,.96);
+  box-shadow:0 8px 28px rgba(26,43,62,.14);backdrop-filter:blur(12px);
+  color:#172536;
+}
+.map-route-city{display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:center;min-width:112px}
+.map-route-eyebrow{grid-column:1/-1;margin-bottom:3px;color:#71849a;font:700 7px 'DM Sans',sans-serif;letter-spacing:1.15px}
+.map-route-city strong{font:600 13px 'Space Grotesk',sans-serif;color:#172536;white-space:nowrap}
+.map-route-city small{padding:3px 5px;border-radius:4px;background:#edf3f8;color:#47718f;font:700 8px 'DM Sans',sans-serif;letter-spacing:.5px}
+.map-route-city--destination{text-align:right;justify-content:end}
+.map-route-city--destination small{justify-self:end}
+.map-route-book-button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+  padding:0 13px;border:1px solid #286fca;border-radius:7px;
+  background:linear-gradient(135deg,#347fe0,#2468c6);color:#fff;
+  box-shadow:0 4px 12px rgba(36,104,198,.22);
+  font:700 10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.map-route-book-button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(36,104,198,.3);background:linear-gradient(135deg,#438cf0,#2d73d3)}
+.map-route-book-button:focus-visible{outline:2px solid #145da0;outline-offset:3px}
+@media(max-width:1050px){.map-route-titlebar{top:365px;min-width:0;width:min(410px,calc(100% - 28px));gap:8px;padding:9px}.map-route-city{min-width:0;flex:1}.map-route-city strong{font-size:11px}.map-route-book-button{padding:0 9px}}
+@media(max-width:760px){.map-route-titlebar{top:310px;width:calc(100% - 24px);gap:6px}.map-route-eyebrow{font-size:6px}.map-route-city strong{font-size:10px}.map-route-city small{font-size:7px}.map-route-book-button{min-height:34px;font-size:9px;gap:5px}}
