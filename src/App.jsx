@@ -38,7 +38,7 @@ function App() {
     <aside className={`sidebar ${mobileNav?'sidebar-open':''}`}>
       <div className="brand"><span className="brand-mark"><Plane size={19}/></span><span>AERO<small>FLIGHT RESERVATIONS</small></span></div>
       <div className="nav-label">MENU</div>
-      <button className={`nav-item ${page==='map'||page==='search'||page==='results'?'active':''}`} onClick={()=>go('search')}><Search size={17}/> Book a flight</button>
+      <button className={`nav-item ${page==='map'||page==='search'||page==='results'?'active':''}`} onClick={()=>go('map')}><Search size={17}/> Book a flight</button>
       <button className={`nav-item ${page==='bookings'?'active':''}`} onClick={()=>go('bookings')}><Ticket size={17}/> My bookings</button>
 
     </aside>
@@ -47,12 +47,18 @@ function App() {
       {page!=='map' && <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>}
       <div className={page==='map' ? 'map-only-content' : 'content'}>
         {notice && <div className="toast">{notice}</div>}
-        {page==='map' && <IndiaMap onBook={()=>go('search')}/>}
+        {page==='map' && <IndiaMap
+          boardingCode={search.from.includes('(DEL)') ? 'DEL' : search.from.includes('(CCU)') ? 'CCU' : search.from.includes('(BOM)') ? 'BOM' : search.from.includes('(BLR)') ? 'BLR' : 'MAA'}
+          destinationCode={search.to.includes('(MAA)') ? 'MAA' : search.to.includes('(CCU)') ? 'CCU' : search.to.includes('(BOM)') ? 'BOM' : search.to.includes('(BLR)') ? 'BLR' : 'DEL'}
+          onSelectBoarding={city=>update('from', city.name + ' (' + city.code + ')')}
+          onSelectDestination={city=>update('to', city.name + ' (' + city.code + ')')}
+          onSearch={()=>go('results')}
+        />}
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')}/>}
-        {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('search')}/>}
+        {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('map')}/>}
         {page==='passenger' && <PassengerPage passenger={passenger} setPassenger={setPassenger} selected={selected} search={search} seat={seat} setSeat={setSeat} onBack={()=>go('results')} onContinue={reserve}/>}
-        {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('search')}/>}
-        {page==='bookings' && <BookingsPage bookings={bookings} onNew={()=>go('search')} onView={b=>{setBooking(b);go('confirmation')}}/>}
+        {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('map')}/>}
+        {page==='bookings' && <BookingsPage bookings={bookings} onNew={()=>go('map')} onView={b=>{setBooking(b);go('confirmation')}}/>}
       </div>
       {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
