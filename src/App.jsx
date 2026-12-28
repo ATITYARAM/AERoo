@@ -48,6 +48,9 @@ function App() {
       <div className={page==='map' ? 'map-only-content' : 'content'}>
         {notice && <div className="toast">{notice}</div>}
         {page==='map' && <IndiaMap
+          boardingCode={search.from.match(/\(([A-Z]{3})\)/)?.[1] || 'MAA'}
+          destinationCode={search.to.match(/\(([A-Z]{3})\)/)?.[1] || 'DEL'}
+          onSelectBoarding={city=>update('from', city.name + ' (' + city.code + ')')}
           onSelectDestination={city=>update('to', city.name + ' (' + city.code + ')')}
           onSearch={()=>go('results')}
         />}
