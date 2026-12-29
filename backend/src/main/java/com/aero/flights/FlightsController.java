@@ -63,6 +63,9 @@ public class FlightsController {
         LocalDate today = LocalDate.now(BUSINESS_ZONE);
         LocalDate lastBookableDate = today.plusDays(90);
 
+        sql.append(" AND f.departure_time > ?");
+        parameters.add(LocalDateTime.now(BUSINESS_ZONE));
+
         if (from != null && !from.isBlank()) {
             sql.append(" AND origin.airport_code = ?");
             parameters.add(from.trim().toUpperCase());

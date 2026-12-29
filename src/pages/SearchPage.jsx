@@ -3,7 +3,7 @@ import { ArrowLeftRight, CalendarDays, Users, Search, ArrowRight, MapPin, Plane 
 import PageHeading from '../components/PageHeading.jsx';
 
 function SearchPage({ search, update, onSearch, airports, airportsLoading, airportsError }) {
-  const airportLabel = airport => `${airport.airport_name || airport.city} (${airport.airport_code})`;
+  const airportLabel = airport => `${airport.city || airport.airport_name} (${airport.airport_code})`;
 
   return <>
     <PageHeading eyebrow="PLAN YOUR JOURNEY" title="Where to next?" description="Find a flight from the live AERO airport and flight records."/>
