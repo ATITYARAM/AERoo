@@ -213,6 +213,18 @@ function App() {
 
   const notify = message => { setNotice(message); window.setTimeout(()=>setNotice(''),5000); };
 
+  const startSearch = () => {
+    if (!search.date || search.date < MIN_BOOKING_DATE || search.date > MAX_BOOKING_DATE) {
+      notify('Choose a departure date within the next 90 days.');
+      return;
+    }
+    if (!search.from || !search.to || search.from === search.to) {
+      notify('Choose two different airports.');
+      return;
+    }
+    go('results');
+  };
+
   const reserve = async () => {
     if (!selected) return notify('Select a flight before continuing.');
     if (passengers.some(p=>!p.fullName.trim() || !p.email.trim() || !p.phone.trim())) {
@@ -255,12 +267,12 @@ function App() {
           citiesError={mapCitiesError}
           onSelectBoarding={city=>update('from',city.code)}
           onSelectDestination={city=>update('to',city.code)}
-          onSearch={()=>go('results')}
+          onSearch={()=>go('search')}
           upcomingFlights={upcomingFlights}
           upcomingFlightsLoading={upcomingFlightsLoading}
           upcomingFlightsError={upcomingFlightsError}
         />}
-        {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')} airports={airports} airportsLoading={airportsLoading} airportsError={airportsError}/>}
+        {page==='search' && <SearchPage search={search} update={update} onSearch={startSearch} airports={airports} airportsLoading={airportsLoading} airportsError={airportsError}/>}
         {page==='results' && <ResultsPage search={{...search,from:fromAirport?.city || search.from,to:toAirport?.city || search.to}} flights={flights} selected={selected} loading={flightsLoading} error={flightsError} onSelect={flight=>{setSelected(flight);go('passenger')}} onBack={()=>go('search')}/>}
         {page==='passenger' && selected && <PassengerPage passengers={passengers} setPassengers={setPassengers} selected={selected} search={search} submitting={bookingSubmitting} onBack={()=>go('results')} onContinue={reserve}/>}
         {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('search')}/>}
