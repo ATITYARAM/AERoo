@@ -98,12 +98,9 @@ public class BookingsController {
                     "Not enough seats are available for the selected passengers.");
         }
 
-        Set<String> takenSeats = new HashSet<>(jdbc.query("""
-                SELECT seat_number
-                FROM bookings
-                WHERE flight_id = ?
-                  AND seat_number IS NOT NULL
-                  AND """ + ACTIVE_STATUS_SQL,
+        Set<String> takenSeats = new HashSet<>(jdbc.query(
+                "SELECT seat_number FROM bookings WHERE flight_id = ? AND seat_number IS NOT NULL AND "
+                        + ACTIVE_STATUS_SQL,
                 (rs, rowNum) -> rs.getString(1), flight.flightId()));
         List<String> assignedSeats = new ArrayList<>();
         for (int i = 0; i < passengerCount; i++) {

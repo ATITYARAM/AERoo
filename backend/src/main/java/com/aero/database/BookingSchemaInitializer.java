@@ -104,22 +104,17 @@ public class BookingSchemaInitializer implements ApplicationRunner {
         }
 
         Map<Integer, Set<String>> allocated = new HashMap<>();
-        List<Map<String, Object>> existingSeats = jdbc.queryForList("""
-                SELECT flight_id, seat_number
-                FROM bookings
-                WHERE seat_number IS NOT NULL AND """ + ACTIVE_STATUS_SQL);
+        List<Map<String, Object>> existingSeats = jdbc.queryForList(
+                "SELECT flight_id, seat_number FROM bookings WHERE seat_number IS NOT NULL AND " + ACTIVE_STATUS_SQL);
         for (Map<String, Object> row : existingSeats) {
             int flightId = ((Number) row.get("flight_id")).intValue();
             allocated.computeIfAbsent(flightId, ignored -> new HashSet<>())
                     .add(String.valueOf(row.get("seat_number")).toUpperCase());
         }
 
-        List<Map<String, Object>> unassigned = jdbc.queryForList("""
-                SELECT booking_id, flight_id
-                FROM bookings
-                WHERE seat_number IS NULL AND """ + ACTIVE_STATUS_SQL + """
-                ORDER BY flight_id, booked_at, booking_id
-                """);
+        List<Map<String, Object>> unassigned = jdbc.queryForList(
+                "SELECT booking_id, flight_id FROM bookings WHERE seat_number IS NULL AND "
+                        + ACTIVE_STATUS_SQL + " ORDER BY flight_id, booked_at, booking_id");
 
         for (Map<String, Object> row : unassigned) {
             int bookingId = ((Number) row.get("booking_id")).intValue();
