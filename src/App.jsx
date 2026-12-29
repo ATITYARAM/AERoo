@@ -58,6 +58,10 @@ async function apiRequest(path, options = {}) {
 function App() {
   const [page,setPage] = useState(pageFromPath);
   const [airports,setAirports] = useState([]);
+  const [boardingCities,setBoardingCities] = useState([]);
+  const [destinationCities,setDestinationCities] = useState([]);
+  const [mapCitiesLoading,setMapCitiesLoading] = useState(false);
+  const [mapCitiesError,setMapCitiesError] = useState('');
   const [upcomingFlights,setUpcomingFlights] = useState([]);
   const [upcomingFlightsLoading,setUpcomingFlightsLoading] = useState(false);
   const [upcomingFlightsError,setUpcomingFlightsError] = useState('');
@@ -98,6 +102,28 @@ function App() {
       .finally(()=>{if(!controller.signal.aborted)setAirportsLoading(false);});
     return ()=>controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (page !== 'map') return;
+    const controller = new AbortController();
+    setMapCitiesLoading(true);
+    setMapCitiesError('');
+    Promise.all([
+      apiRequest('/api/airports/boarding', { signal: controller.signal }),
+      apiRequest('/api/airports/destinations', { signal: controller.signal })
+    ])
+      .then(([boarding, destinations]) => {
+        setBoardingCities(Array.isArray(boarding) ? boarding : []);
+        setDestinationCities(Array.isArray(destinations) ? destinations : []);
+      })
+      .catch(error => {
+        if (error.name !== 'AbortError') setMapCitiesError(error.message || 'Unable to load map cities.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMapCitiesLoading(false);
+      });
+    return () => controller.abort();
+  }, [page]);
 
   useEffect(() => {
     if (page !== 'map') return;
@@ -223,6 +249,10 @@ function App() {
         {page==='map' && <IndiaMap
           boardingCode={search.from}
           destinationCode={search.to}
+          boardingCities={boardingCities}
+          destinationCities={destinationCities}
+          citiesLoading={mapCitiesLoading}
+          citiesError={mapCitiesError}
           onSelectBoarding={city=>update('from',city.code)}
           onSelectDestination={city=>update('to',city.code)}
           onSearch={()=>go('results')}

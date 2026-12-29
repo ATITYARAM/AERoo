@@ -18,6 +18,28 @@ public class AirportsController {
         this.jdbc = jdbc;
     }
 
+    @GetMapping("/boarding")
+    public List<Map<String, Object>> getBoardingCities() {
+        return jdbc.queryForList("""
+                SELECT a.airport_id, a.airport_code, a.airport_name, a.city, a.country
+                FROM boarding_available_cities b
+                INNER JOIN airports a ON a.airport_id = b.airport_id
+                WHERE b.is_active = TRUE
+                ORDER BY a.city, a.airport_code
+                """);
+    }
+
+    @GetMapping("/destinations")
+    public List<Map<String, Object>> getDestinationCities() {
+        return jdbc.queryForList("""
+                SELECT a.airport_id, a.airport_code, a.airport_name, a.city, a.country
+                FROM destination_available_cities d
+                INNER JOIN airports a ON a.airport_id = d.airport_id
+                WHERE d.is_active = TRUE
+                ORDER BY a.city, a.airport_code
+                """);
+    }
+
     @GetMapping
     public List<Map<String, Object>> getAirports() {
         return jdbc.queryForList("""

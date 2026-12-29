@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { CITIES } from './map/data/cities';
+import { CITY_COORDINATES } from './map/data/cityCoordinates';
 import { Plane, ArrowRight, CalendarDays, ChevronDown, ChevronUp, Clock3, Users } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL', onSelectBoarding, onSelectDestination, onSearch, upcomingFlights = [], upcomingFlightsLoading = false, upcomingFlightsError = '' }) {
+export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL', boardingCities = [], destinationCities = [], citiesLoading = false, citiesError = '', onSelectBoarding, onSelectDestination, onSearch, upcomingFlights = [], upcomingFlightsLoading = false, upcomingFlightsError = '' }) {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
   const [mapLoading, setMapLoading] = useState(true);
   const [mapSlow, setMapSlow] = useState(false);
   const [flightsPanelOpen, setFlightsPanelOpen] = useState(false);
-  const boardingCity = CITIES.find((city) => city.code === boardingCode) || CITIES[2];
-  const destinationCity = CITIES.find((city) => city.code === destinationCode) || CITIES[0];
+  const boardingCity = boardingCities.find((city) => city.airport_code === boardingCode);
+  const destinationCity = destinationCities.find((city) => city.airport_code === destinationCode);
 
   const flyToCity = (city) => {
     const map = mapRef.current;
-    if (!map) return;
+    const coordinates = CITY_COORDINATES[city.airport_code];
+    if (!map || !coordinates) return;
     map.flyTo({
-      center: city.coordinates,
+      center: coordinates,
       zoom: 9.99,
       pitch: 58,
       bearing: -8,
@@ -132,8 +133,8 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
     <div className="map-route-titlebar" aria-label="Selected flight route">
       <div className="map-route-city map-route-city--boarding">
         <span className="map-route-eyebrow">BOARDING FROM</span>
-        <strong>{boardingCity.name}</strong>
-        <small>{boardingCity.code}</small>
+        <strong>{boardingCity?.city || boardingCity?.airport_name || boardingCode}</strong>
+        <small>{boardingCode}</small>
       </div>
       <button className="map-route-book-button" type="button" onClick={onSearch} disabled={boardingCode === destinationCode}>
         <Plane size={15} aria-hidden="true" />
@@ -142,8 +143,8 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
       </button>
       <div className="map-route-city map-route-city--destination">
         <span className="map-route-eyebrow">DESTINATION</span>
-        <strong>{destinationCity.name}</strong>
-        <small>{destinationCity.code}</small>
+        <strong>{destinationCity?.city || destinationCity?.airport_name || destinationCode}</strong>
+        <small>{destinationCode}</small>
       </div>
     </div>
     {mapLoading && <div className="aero-map-loading" role="status" aria-live="polite">
@@ -157,19 +158,21 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
         <strong>Boarding Menu</strong>
       </div>
       <div className="destination-city-list">
-        {CITIES.map((city) => (
+        {citiesLoading ? <div className="upcoming-flights-state">Loading boarding cities…</div>
+          : citiesError ? <div className="upcoming-flights-state upcoming-flights-error">{citiesError}</div>
+          : boardingCities.map((city) => (
           <button
-            className={`destination-city-item ${boardingCode === city.code ? 'city-selected' : ''} ${destinationCode === city.code ? 'city-unavailable' : ''}`}
-            key={city.code}
+            className={`destination-city-item ${boardingCode === city.airport_code ? 'city-selected' : ''} ${destinationCode === city.airport_code ? 'city-unavailable' : ''}`}
+            key={city.airport_code}
             type="button"
-            disabled={destinationCode === city.code}
-            aria-label={destinationCode === city.code ? `${city.name} is already selected as destination` : `Select ${city.name} as boarding city`}
-            onMouseEnter={() => { if (destinationCode !== city.code) flyToCity(city); }}
-            onFocus={() => { if (destinationCode !== city.code) flyToCity(city); }}
-            onClick={() => { if (destinationCode === city.code) return; onSelectBoarding?.(city); flyToCity(city); }}
+            disabled={destinationCode === city.airport_code}
+            aria-label={destinationCode === city.airport_code ? `${city.city} is already selected as destination` : `Select ${city.city} as boarding city`}
+            onMouseEnter={() => { if (destinationCode !== city.airport_code) flyToCity(city); }}
+            onFocus={() => { if (destinationCode !== city.airport_code) flyToCity(city); }}
+            onClick={() => { if (destinationCode === city.airport_code) return; onSelectBoarding?.({code:city.airport_code,name:city.city}); flyToCity(city); }}
           >
-            <span className="destination-city-code">{city.code}</span>
-            <span>{city.name}</span>
+            <span className="destination-city-code">{city.airport_code}</span>
+            <span>{city.city}</span>
           </button>
         ))}
       </div>
@@ -180,19 +183,21 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
         <strong>Destination City</strong>
       </div>
       <div className="destination-city-list">
-        {CITIES.map((city) => (
+        {citiesLoading ? <div className="upcoming-flights-state">Loading destination cities…</div>
+          : citiesError ? <div className="upcoming-flights-state upcoming-flights-error">{citiesError}</div>
+          : destinationCities.map((city) => (
           <button
-            className={`destination-city-item ${destinationCode === city.code ? 'city-selected' : ''} ${boardingCode === city.code ? 'city-unavailable' : ''}`}
-            key={city.code}
+            className={`destination-city-item ${destinationCode === city.airport_code ? 'city-selected' : ''} ${boardingCode === city.airport_code ? 'city-unavailable' : ''}`}
+            key={city.airport_code}
             type="button"
-            disabled={boardingCode === city.code}
-            aria-label={boardingCode === city.code ? `${city.name} is already selected as boarding city` : `Select ${city.name} as destination city`}
-            onMouseEnter={() => { if (boardingCode !== city.code) flyToCity(city); }}
-            onFocus={() => { if (boardingCode !== city.code) flyToCity(city); }}
-            onClick={() => { if (boardingCode === city.code) return; onSelectDestination?.(city); flyToCity(city); }}
+            disabled={boardingCode === city.airport_code}
+            aria-label={boardingCode === city.airport_code ? `${city.city} is already selected as boarding city` : `Select ${city.city} as destination city`}
+            onMouseEnter={() => { if (boardingCode !== city.airport_code) flyToCity(city); }}
+            onFocus={() => { if (boardingCode !== city.airport_code) flyToCity(city); }}
+            onClick={() => { if (boardingCode === city.airport_code) return; onSelectDestination?.({code:city.airport_code,name:city.city}); flyToCity(city); }}
           >
-            <span className="destination-city-code">{city.code}</span>
-            <span>{city.name}</span>
+            <span className="destination-city-code">{city.airport_code}</span>
+            <span>{city.city}</span>
           </button>
         ))}
       </div>
