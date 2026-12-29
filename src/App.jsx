@@ -67,7 +67,7 @@ function App() {
   const [upcomingFlightsError,setUpcomingFlightsError] = useState('');
   const [airportsLoading,setAirportsLoading] = useState(false);
   const [airportsError,setAirportsError] = useState('');
-  const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:MIN_BOOKING_DATE, minimumDate:MIN_BOOKING_DATE, maximumDate:MAX_BOOKING_DATE, passengers:1, trip:'one-way' });
+  const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:'', minimumDate:MIN_BOOKING_DATE, maximumDate:MAX_BOOKING_DATE, passengers:1, trip:'one-way' });
   const [flights,setFlights] = useState([]);
   const [flightsLoading,setFlightsLoading] = useState(false);
   const [flightsError,setFlightsError] = useState('');
@@ -162,7 +162,8 @@ function App() {
       return;
     }
     const controller = new AbortController();
-    const params = new URLSearchParams({ from: search.from, to: search.to, date: search.date });
+    const params = new URLSearchParams({ from: search.from, to: search.to });
+    if (search.date) params.set('date', search.date);
     setFlightsLoading(true);
     setFlightsError('');
     apiRequest(`/api/flights?${params.toString()}`, { signal: controller.signal })

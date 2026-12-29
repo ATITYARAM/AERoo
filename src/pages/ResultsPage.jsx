@@ -13,10 +13,10 @@ const duration = (start, end) => {
 function ResultsPage({search,flights,selected,onSelect,onBack,loading,error}) {
   return <>
     <button className="back-link" onClick={onBack}><ArrowLeftRight size={15}/> Edit search</button>
-    <PageHeading eyebrow="LIVE DATABASE RESULTS" title="Choose your flight" description={`${search.from} to ${search.to} · ${search.date} · ${search.passengers} traveller(s)`}/>
+    <PageHeading eyebrow="LIVE DATABASE RESULTS" title="Choose your flight" description={`${search.from} to ${search.to} · ${search.date || "Next 90 days"} · ${search.passengers} traveller(s)`}/>
     {error && <div className="form-message error-message">{error}</div>}
     {loading ? <div className="empty-state"><div className="empty-icon"><Clock3/></div><h2>Searching live flights</h2><p className="muted">Reading current availability from AERO MySQL…</p></div>
-    : flights.length === 0 ? <div className="empty-state"><div className="empty-icon"><Luggage/></div><h2>No flights found</h2><p className="muted">There are no database flights for this route and departure date. Add a flight record in the AERO database, then search again.</p></div>
+    : flights.length === 0 ? <div className="empty-state"><div className="empty-icon"><Luggage/></div><h2>No flights found</h2><p className="muted">There are no available database flights for this route within the selected date range. Try another route or date.</p></div>
     : <div className="results-layout">
       <div className="flight-list">{flights.map(f=>{
         const bookable = Boolean(f.bookable) && Number(f.seats_available) >= Number(search.passengers);
@@ -29,7 +29,7 @@ function ResultsPage({search,flights,selected,onSelect,onBack,loading,error}) {
           {f.bookable && !bookable && <p className="muted flight-unavailable-note">Not enough seats for the selected passenger count.</p>}
         </article>;
       })}</div>
-      <aside className="summary-card"><span className="panel-kicker">YOUR SEARCH</span><h3>Trip summary</h3><div className="summary-route"><b>{search.from}</b><ArrowRight/><b>{search.to}</b></div><p>{search.date}</p><div className="summary-line"><span>Travellers</span><b>{search.passengers}</b></div><div className="summary-line"><span>Trip type</span><b>One way</b></div></aside>
+      <aside className="summary-card"><span className="panel-kicker">YOUR SEARCH</span><h3>Trip summary</h3><div className="summary-route"><b>{search.from}</b><ArrowRight/><b>{search.to}</b></div><p>{search.date || 'Any departure date · Next 90 days'}</p><div className="summary-line"><span>Travellers</span><b>{search.passengers}</b></div><div className="summary-line"><span>Trip type</span><b>One way</b></div></aside>
     </div>}
   </>;
 }

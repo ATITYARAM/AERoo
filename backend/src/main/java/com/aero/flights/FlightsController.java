@@ -45,9 +45,9 @@ public class FlightsController {
                     f.from_airport_id,
                     f.to_airport_id,
                     origin.airport_code AS from_airport_code,
-                    origin.airport_name AS from_city,
+                    origin.city AS from_city,
                     destination.airport_code AS to_airport_code,
-                    destination.airport_name AS to_city,
+                    destination.city AS to_city,
                     f.departure_time,
                     f.arrival_time,
                     f.price,
@@ -60,6 +60,8 @@ public class FlightsController {
                 WHERE 1 = 1
                 """);
         List<Object> parameters = new ArrayList<>();
+        LocalDate today = LocalDate.now(BUSINESS_ZONE);
+        LocalDate lastBookableDate = today.plusDays(90);
 
         if (from != null && !from.isBlank()) {
             sql.append(" AND origin.airport_code = ?");
@@ -70,14 +72,23 @@ public class FlightsController {
             parameters.add(to.trim().toUpperCase());
         }
         if (date != null && !date.isBlank()) {
+            LocalDate selectedDate;
             try {
-                parameters.add(LocalDate.parse(date.trim()));
+                selectedDate = LocalDate.parse(date.trim());
             } catch (DateTimeParseException exception) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Departure date must use YYYY-MM-DD format.");
             }
+            if (selectedDate.isBefore(today) || selectedDate.isAfter(lastBookableDate)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Departure date must be within the next 90 days.");
+            }
             sql.append(" AND DATE(f.departure_time) = ?");
-            // The date parameter is appended above; keep SQL and parameters in the same order.
+            parameters.add(selectedDate);
+        } else {
+            sql.append(" AND DATE(f.departure_time) BETWEEN ? AND ?");
+            parameters.add(today);
+            parameters.add(lastBookableDate);
         }
         sql.append(" ORDER BY f.departure_time, f.flight_id");
 

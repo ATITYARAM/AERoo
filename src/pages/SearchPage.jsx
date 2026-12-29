@@ -28,8 +28,9 @@ function SearchPage({ search, update, onSearch, airports, airportsLoading, airpo
           </select></div>
         </label>
         <label className="field">
-          <span>DEPARTURE</span>
-          <div><CalendarDays/><input type="date" min={search.minimumDate} max={search.maximumDate} value={search.date} onChange={e=>update('date',e.target.value)}/></div>
+          <span>DEPARTURE DATE · OPTIONAL</span>
+          <div><CalendarDays/><input type="date" min={search.minimumDate} max={search.maximumDate} value={search.date || ''} onChange={e=>update('date',e.target.value)}/></div>
+          <small className="muted">Leave blank to see all available flights in the next 90 days.</small>
         </label>
         <label className="field">
           <span>TRAVELLERS</span>

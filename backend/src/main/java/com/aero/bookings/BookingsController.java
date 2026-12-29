@@ -3,6 +3,7 @@ package com.aero.bookings;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -54,9 +55,9 @@ public class BookingsController {
                     f.flight_no,
                     f.airline,
                     origin.airport_code AS from_airport_code,
-                    origin.airport_name AS from_city,
+                    origin.city AS from_city,
                     destination.airport_code AS to_airport_code,
-                    destination.airport_name AS to_city,
+                    destination.city AS to_city,
                     p.full_name AS passenger_name,
                     b.seat_number,
                     b.total_amount
@@ -88,9 +89,14 @@ public class BookingsController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The selected flight no longer exists.");
         }
         LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDate today = LocalDate.now(BUSINESS_ZONE);
         if (!flight.departureTime().isAfter(now)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This flight has already departed and cannot be booked.");
+        }
+        if (flight.departureTime().toLocalDate().isAfter(today.plusDays(90))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This flight is outside AERO's 90-day booking window.");
         }
         int passengerCount = request.passengers().size();
         if (flight.seatsAvailable() < passengerCount) {
