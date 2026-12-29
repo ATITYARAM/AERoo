@@ -6,19 +6,20 @@ import ResultsPage from './pages/ResultsPage.jsx';
 import PassengerPage from './pages/PassengerPage.jsx';
 import ConfirmationPage from './pages/ConfirmationPage.jsx';
 import BookingsPage from './pages/BookingsPage.jsx';
-import { Plane, ArrowLeftRight, CalendarDays, Users, Search, ArrowRight, Clock3, Luggage, Check, ChevronRight, Ticket, LayoutDashboard, LogOut, Menu, X, MapPin, CreditCard, CircleCheck, Plus, Minus } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
-const flights = [
-  { id:'AR 204', airline:'AERO AIR', code:'AA', from:'MAA', to:'DEL', depart:'06:20', arrive:'09:15', duration:'2h 55m', stops:'Non-stop', price:4890, seats:8 },
-  { id:'AR 618', airline:'SKYWAYS', code:'SW', from:'MAA', to:'DEL', depart:'09:40', arrive:'12:35', duration:'2h 55m', stops:'Non-stop', price:5320, seats:12 },
-  { id:'AR 730', airline:'NORTHSTAR', code:'NS', from:'MAA', to:'DEL', depart:'14:10', arrive:'17:25', duration:'3h 15m', stops:'Non-stop', price:4250, seats:5 },
-  { id:'AR 205', airline:'AERO AIR', code:'AA', from:'DEL', to:'MAA', depart:'07:15', arrive:'10:10', duration:'2h 55m', stops:'Non-stop', price:4750, seats:9 },
-  { id:'AR 619', airline:'SKYWAYS', code:'SW', from:'DEL', to:'MAA', depart:'12:30', arrive:'15:25', duration:'2h 55m', stops:'Non-stop', price:5180, seats:6 },
-];
-
-const money = n => '₹' + n.toLocaleString('en-IN');
 const ROUTES = { map: '/', bookings: '/booking', search: '/search', results: '/flights', passenger: '/passenger', confirmation: '/confirmation' };
-const pageFromPath = () => {
+const API_BASE = (import.meta.env.VITE_API_BASE || 'https://aero-api-production-4ea0a17b.up.railway.app').replace(/\/$/, '');
+
+function todayInIndia() {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function pageFromPath() {
   const requestedRoute = new URLSearchParams(window.location.search).get('route');
   if (requestedRoute) {
     const restoredPath = '/AERoo' + (requestedRoute === '/' ? '/' : requestedRoute);
@@ -28,77 +29,168 @@ const pageFromPath = () => {
   const base = '/AERoo';
   const route = path.startsWith(base) ? path.slice(base.length) || '/' : path;
   return Object.entries(ROUTES).find(([, value]) => value === route)?.[0] || 'map';
-};
+}
 
-const API_BASE = 'https://aero-api-production-4ea0a17b.up.railway.app';
-const initialSearch = { from:'Chennai (MAA)', to:'New Delhi (DEL)', date:'2026-12-28', passengers:1, trip:'one-way' };
+const emptyPassenger = () => ({ fullName: '', email: '', phone: '' });
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    cache: 'no-store'
+  });
+  const payload = await response.json().catch(()=>null);
+  if (!response.ok) {
+    throw new Error(payload?.detail || payload?.message || `AERO API returned ${response.status}`);
+  }
+  return payload;
+}
 
 function App() {
   const [page,setPage] = useState(pageFromPath);
-  const [search,setSearch] = useState(initialSearch);
-  const [selected,setSelected] = useState(flights[0]);
-  const [seat,setSeat] = useState('12A');
+  const [airports,setAirports] = useState([]);
+  const [airportsLoading,setAirportsLoading] = useState(false);
+  const [airportsError,setAirportsError] = useState('');
+  const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:todayInIndia(), passengers:1, trip:'one-way' });
+  const [flights,setFlights] = useState([]);
+  const [flightsLoading,setFlightsLoading] = useState(false);
+  const [flightsError,setFlightsError] = useState('');
+  const [selected,setSelected] = useState(null);
+  const [passengers,setPassengers] = useState([emptyPassenger()]);
   const [bookings,setBookings] = useState([]);
-  const [liveBookings,setLiveBookings] = useState([]);
   const [bookingsLoading,setBookingsLoading] = useState(false);
   const [bookingsError,setBookingsError] = useState('');
   const [bookingsRefresh,setBookingsRefresh] = useState(0);
-  const [passenger,setPassenger] = useState({ name:'', email:'', phone:'', dob:'', gender:'Prefer not to say' });
   const [mobileNav,setMobileNav] = useState(false);
   const [notice,setNotice] = useState('');
   const [booking,setBooking] = useState(null);
+  const [bookingSubmitting,setBookingSubmitting] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAirportsLoading(true);
+    apiRequest('/api/airports', { signal: controller.signal })
+      .then(rows => {
+        const list = Array.isArray(rows) ? rows : [];
+        setAirports(list);
+        if (list.length) {
+          setSearch(current => ({
+            ...current,
+            from: list.some(a=>a.airport_code===current.from) ? current.from : list[0].airport_code,
+            to: list.some(a=>a.airport_code===current.to) && current.to!==current.from
+              ? current.to : (list.find(a=>a.airport_code!==current.from)?.airport_code || '')
+          }));
+        }
+      })
+      .catch(error => { if(error.name!=='AbortError') setAirportsError(error.message || 'Unable to load airports from AERO.'); })
+      .finally(()=>{if(!controller.signal.aborted)setAirportsLoading(false);});
+    return ()=>controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (page !== 'results') return;
+    if (!search.from || !search.to || search.from===search.to) {
+      setFlights([]);
+      setFlightsError('Choose two different airports.');
+      return;
+    }
+    const controller = new AbortController();
+    const params = new URLSearchParams({ from: search.from, to: search.to, date: search.date });
+    setFlightsLoading(true);
+    setFlightsError('');
+    apiRequest(`/api/flights?${params.toString()}`, { signal: controller.signal })
+      .then(rows=>setFlights(Array.isArray(rows)?rows:[]))
+      .catch(error=>{if(error.name!=='AbortError')setFlightsError(error.message || 'Unable to load live flights.');})
+      .finally(()=>{if(!controller.signal.aborted)setFlightsLoading(false);});
+    return ()=>controller.abort();
+  }, [page,search.from,search.to,search.date]);
 
   useEffect(() => {
     if (page !== 'bookings') return;
     const controller = new AbortController();
     setBookingsLoading(true);
     setBookingsError('');
-    fetch(`${API_BASE}/api/bookings`, { signal: controller.signal, cache: 'no-store' })
-      .then(response => {
-        if (!response.ok) throw new Error(`Bookings service returned ${response.status}`);
-        return response.json();
-      })
-      .then(rows => setLiveBookings(Array.isArray(rows) ? rows : []))
-      .catch(error => { if (error.name !== 'AbortError') setBookingsError('Unable to load live bookings. Please try again.'); })
-      .finally(() => { if (!controller.signal.aborted) setBookingsLoading(false); });
-    return () => controller.abort();
-  }, [page, bookingsRefresh]);
+    apiRequest('/api/bookings', { signal: controller.signal })
+      .then(rows=>setBookings(Array.isArray(rows)?rows:[]))
+      .catch(error=>{if(error.name!=='AbortError')setBookingsError(error.message || 'Unable to load live bookings.');})
+      .finally(()=>{if(!controller.signal.aborted)setBookingsLoading(false);});
+    return ()=>controller.abort();
+  }, [page,bookingsRefresh]);
 
   useEffect(() => {
     const syncRoute = () => { setPage(pageFromPath()); setMobileNav(false); };
-    window.addEventListener('popstate', syncRoute);
-    return () => window.removeEventListener('popstate', syncRoute);
+    window.addEventListener('popstate',syncRoute);
+    return ()=>window.removeEventListener('popstate',syncRoute);
   }, []);
 
-  const filteredFlights = useMemo(() => flights.filter(f => f.from === (search.from.includes('Chennai')?'MAA':'DEL') && f.to === (search.to.includes('New Delhi')?'DEL':'MAA')), [search]);
-  const go = p => { const nextPath = '/AERoo' + (ROUTES[p] === '/' ? '/' : ROUTES[p]); if (window.location.pathname !== nextPath) window.history.pushState({ page: p }, '', nextPath); setPage(p); setMobileNav(false); setNotice(''); window.scrollTo({top:0,behavior:'smooth'}); };
-  const update = (key,value) => setSearch(s=>({...s,[key]:value}));
-  const notify = message => { setNotice(message); window.setTimeout(()=>setNotice(''),3200); };
-  const reserve = () => {
-    if (!passenger.name.trim() || !passenger.email.trim() || !passenger.phone.trim()) return notify('Please complete the required passenger details.');
-    const item = { pnr:'AE'+Math.random().toString(36).slice(2,8).toUpperCase(), flight:selected, seat, passenger, date:search.date, status:'Confirmed' };
-    setBooking(item); setBookings(old=>[item,...old]); go('confirmation');
+  const airportByCode = useMemo(()=>new Map(airports.map(airport=>[airport.airport_code,airport])),[airports]);
+  const fromAirport = airportByCode.get(search.from);
+  const toAirport = airportByCode.get(search.to);
+
+  const go = target => {
+    const nextPath = '/AERoo' + (ROUTES[target] === '/' ? '/' : ROUTES[target]);
+    if (window.location.pathname !== nextPath) window.history.pushState({page:target},'',nextPath);
+    setPage(target);
+    setMobileNav(false);
+    setNotice('');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+
+  const update = (key,value) => {
+    setSearch(current=>({...current,[key]:value}));
+    if (key==='passengers') {
+      setPassengers(current=>Array.from({length:value},(_,index)=>current[index] || emptyPassenger()));
+    }
+    if (key==='from' || key==='to') setSelected(null);
+  };
+
+  const notify = message => { setNotice(message); window.setTimeout(()=>setNotice(''),5000); };
+
+  const reserve = async () => {
+    if (!selected) return notify('Select a flight before continuing.');
+    if (passengers.some(p=>!p.fullName.trim() || !p.email.trim() || !p.phone.trim())) {
+      return notify('Complete the name, email, and phone number for every passenger.');
+    }
+    setBookingSubmitting(true);
+    try {
+      const created = await apiRequest('/api/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          flightId: selected.flight_id,
+          passengers: passengers.map(p=>({fullName:p.fullName,email:p.email,phone:p.phone}))
+        })
+      });
+      setBooking(created);
+      setFlights(current=>current.map(f=>f.flight_id===selected.flight_id
+        ? {...f,seats_available:created.seatsAvailable,bookable:created.seatsAvailable>0}
+        : f));
+      go('confirmation');
+    } catch(error) {
+      notify(error.message || 'Booking could not be saved. Please try again.');
+    } finally {
+      setBookingSubmitting(false);
+    }
   };
 
   return <div className="app-shell">
     <Sidebar activePage={page} mobileNav={mobileNav} onNavigate={go}/>
     {mobileNav && <button className="scrim" onClick={()=>setMobileNav(false)} aria-label="Close menu"/>}
-    <main className={`main-area ${page==='map' ? 'map-only-layout' : ''}`}>
+    <main className={`main-area ${page==='map'?'map-only-layout':''}`}>
       {page!=='map' && <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav?<X/>:<Menu/>}</button></header>}
-      <div className={page==='map' ? 'map-only-content' : 'content'}>
+      <div className={page==='map'?'map-only-content':'content'}>
         {notice && <div className="toast">{notice}</div>}
         {page==='map' && <IndiaMap
-          boardingCode={search.from.match(/\(([A-Z]{3})\)/)?.[1] || 'MAA'}
-          destinationCode={search.to.match(/\(([A-Z]{3})\)/)?.[1] || 'DEL'}
-          onSelectBoarding={city=>update('from', city.name + ' (' + city.code + ')')}
-          onSelectDestination={city=>update('to', city.name + ' (' + city.code + ')')}
+          boardingCode={search.from}
+          destinationCode={search.to}
+          onSelectBoarding={city=>update('from',city.code)}
+          onSelectDestination={city=>update('to',city.code)}
           onSearch={()=>go('results')}
         />}
-        {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')}/>}
-        {page==='results' && <ResultsPage search={search} flights={filteredFlights.length?filteredFlights:flights} selected={selected} onSelect={f=>{setSelected(f);go('passenger')}} onBack={()=>go('map')}/>}
-        {page==='passenger' && <PassengerPage passenger={passenger} setPassenger={setPassenger} selected={selected} search={search} seat={seat} setSeat={setSeat} onBack={()=>go('results')} onContinue={reserve}/>}
-        {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('map')}/>}
-        {page==='bookings' && <BookingsPage bookings={liveBookings} loading={bookingsLoading} error={bookingsError} onRefresh={()=>setBookingsRefresh(value=>value+1)} onNew={()=>go('map')}/>}
+        {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')} airports={airports} airportsLoading={airportsLoading} airportsError={airportsError}/>}
+        {page==='results' && <ResultsPage search={{...search,from:fromAirport?.city || search.from,to:toAirport?.city || search.to}} flights={flights} selected={selected} loading={flightsLoading} error={flightsError} onSelect={flight=>{setSelected(flight);go('passenger')}} onBack={()=>go('search')}/>}
+        {page==='passenger' && selected && <PassengerPage passengers={passengers} setPassengers={setPassengers} selected={selected} search={search} submitting={bookingSubmitting} onBack={()=>go('results')} onContinue={reserve}/>}
+        {page==='confirmation' && <ConfirmationPage booking={booking} onBookings={()=>go('bookings')} onNew={()=>go('search')}/>}
+        {page==='bookings' && <BookingsPage bookings={bookings} loading={bookingsLoading} error={bookingsError} onRefresh={()=>setBookingsRefresh(value=>value+1)} onNew={()=>go('search')}/>}
       </div>
       {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
