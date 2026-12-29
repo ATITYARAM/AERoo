@@ -215,7 +215,7 @@ function App() {
   const notify = message => { setNotice(message); window.setTimeout(()=>setNotice(''),5000); };
 
   const startSearch = () => {
-    if (!search.date || search.date < MIN_BOOKING_DATE || search.date > MAX_BOOKING_DATE) {
+    if (search.date && (search.date < MIN_BOOKING_DATE || search.date > MAX_BOOKING_DATE)) {
       notify('Choose a departure date within the next 90 days.');
       return;
     }
