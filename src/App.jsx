@@ -19,6 +19,15 @@ function todayInIndia() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function addDays(dateString, days) {
+  const date = new Date(`${dateString}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+const MIN_BOOKING_DATE = todayInIndia();
+const MAX_BOOKING_DATE = addDays(MIN_BOOKING_DATE, 90);
+
 function pageFromPath() {
   const requestedRoute = new URLSearchParams(window.location.search).get('route');
   if (requestedRoute) {
@@ -54,7 +63,7 @@ function App() {
   const [upcomingFlightsError,setUpcomingFlightsError] = useState('');
   const [airportsLoading,setAirportsLoading] = useState(false);
   const [airportsError,setAirportsError] = useState('');
-  const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:todayInIndia(), passengers:1, trip:'one-way' });
+  const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:MIN_BOOKING_DATE, minimumDate:MIN_BOOKING_DATE, maximumDate:MAX_BOOKING_DATE, passengers:1, trip:'one-way' });
   const [flights,setFlights] = useState([]);
   const [flightsLoading,setFlightsLoading] = useState(false);
   const [flightsError,setFlightsError] = useState('');
@@ -101,7 +110,11 @@ function App() {
         const upcoming = (Array.isArray(rows) ? rows : [])
           .filter(flight => {
             const departure = new Date(flight.departure_time).getTime();
-            return Number.isFinite(departure) && departure > now;
+            return Number.isFinite(departure)
+              && departure > now
+              && flight.departure_time.slice(0, 10) <= MAX_BOOKING_DATE
+              && flight.bookable
+              && Number(flight.seats_available) > 0;
           })
           .sort((a,b) => new Date(a.departure_time) - new Date(b.departure_time));
         setUpcomingFlights(upcoming);

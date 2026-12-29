@@ -29,7 +29,7 @@ function SearchPage({ search, update, onSearch, airports, airportsLoading, airpo
         </label>
         <label className="field">
           <span>DEPARTURE</span>
-          <div><CalendarDays/><input type="date" min={search.minimumDate} value={search.date} onChange={e=>update('date',e.target.value)}/></div>
+          <div><CalendarDays/><input type="date" min={search.minimumDate} max={search.maximumDate} value={search.date} onChange={e=>update('date',e.target.value)}/></div>
         </label>
         <label className="field">
           <span>TRAVELLERS</span>
