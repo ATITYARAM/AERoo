@@ -54,9 +54,9 @@ public class BookingsController {
                     f.flight_no,
                     f.airline,
                     origin.airport_code AS from_airport_code,
-                    origin.city AS from_city,
+                    origin.airport_name AS from_city,
                     destination.airport_code AS to_airport_code,
-                    destination.city AS to_city,
+                    destination.airport_name AS to_city,
                     p.full_name AS passenger_name,
                     b.seat_number,
                     b.total_amount
