@@ -216,7 +216,7 @@ function App() {
           upcomingFlights={upcomingFlights}
           upcomingFlightsLoading={upcomingFlightsLoading}
           upcomingFlightsError={upcomingFlightsError}
-        />
+        />}
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')} airports={airports} airportsLoading={airportsLoading} airportsError={airportsError}/>}
         {page==='results' && <ResultsPage search={{...search,from:fromAirport?.city || search.from,to:toAirport?.city || search.to}} flights={flights} selected={selected} loading={flightsLoading} error={flightsError} onSelect={flight=>{setSelected(flight);go('passenger')}} onBack={()=>go('search')}/>}
         {page==='passenger' && selected && <PassengerPage passengers={passengers} setPassengers={setPassengers} selected={selected} search={search} submitting={bookingSubmitting} onBack={()=>go('results')} onContinue={reserve}/>}
