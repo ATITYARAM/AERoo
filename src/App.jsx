@@ -49,6 +49,9 @@ async function apiRequest(path, options = {}) {
 function App() {
   const [page,setPage] = useState(pageFromPath);
   const [airports,setAirports] = useState([]);
+  const [upcomingFlights,setUpcomingFlights] = useState([]);
+  const [upcomingFlightsLoading,setUpcomingFlightsLoading] = useState(false);
+  const [upcomingFlightsError,setUpcomingFlightsError] = useState('');
   const [airportsLoading,setAirportsLoading] = useState(false);
   const [airportsError,setAirportsError] = useState('');
   const [search,setSearch] = useState({ from:'MAA', to:'BOM', date:todayInIndia(), passengers:1, trip:'one-way' });
@@ -86,6 +89,31 @@ function App() {
       .finally(()=>{if(!controller.signal.aborted)setAirportsLoading(false);});
     return ()=>controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (page !== 'map') return;
+    const controller = new AbortController();
+    setUpcomingFlightsLoading(true);
+    setUpcomingFlightsError('');
+    apiRequest('/api/flights', { signal: controller.signal })
+      .then(rows => {
+        const now = Date.now();
+        const upcoming = (Array.isArray(rows) ? rows : [])
+          .filter(flight => {
+            const departure = new Date(flight.departure_time).getTime();
+            return Number.isFinite(departure) && departure > now;
+          })
+          .sort((a,b) => new Date(a.departure_time) - new Date(b.departure_time));
+        setUpcomingFlights(upcoming);
+      })
+      .catch(error => {
+        if (error.name !== 'AbortError') setUpcomingFlightsError(error.message || 'Unable to load upcoming flights.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setUpcomingFlightsLoading(false);
+      });
+    return () => controller.abort();
+  }, [page]);
 
   useEffect(() => {
     if (page !== 'results') return;
@@ -185,7 +213,10 @@ function App() {
           onSelectBoarding={city=>update('from',city.code)}
           onSelectDestination={city=>update('to',city.code)}
           onSearch={()=>go('results')}
-        />}
+          upcomingFlights={upcomingFlights}
+          upcomingFlightsLoading={upcomingFlightsLoading}
+          upcomingFlightsError={upcomingFlightsError}
+        />
         {page==='search' && <SearchPage search={search} update={update} onSearch={()=>go('results')} airports={airports} airportsLoading={airportsLoading} airportsError={airportsError}/>}
         {page==='results' && <ResultsPage search={{...search,from:fromAirport?.city || search.from,to:toAirport?.city || search.to}} flights={flights} selected={selected} loading={flightsLoading} error={flightsError} onSelect={flight=>{setSelected(flight);go('passenger')}} onBack={()=>go('search')}/>}
         {page==='passenger' && selected && <PassengerPage passengers={passengers} setPassengers={setPassengers} selected={selected} search={search} submitting={bookingSubmitting} onBack={()=>go('results')} onContinue={reserve}/>}

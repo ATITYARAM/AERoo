@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { CITIES } from './map/data/cities';
-import { Plane, ArrowRight } from 'lucide-react';
+import { Plane, ArrowRight, CalendarDays, ChevronDown, ChevronUp, Clock3, Users } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL', onSelectBoarding, onSelectDestination, onSearch }) {
+export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL', onSelectBoarding, onSelectDestination, onSearch, upcomingFlights = [], upcomingFlightsLoading = false, upcomingFlightsError = '' }) {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
   const [mapLoading, setMapLoading] = useState(true);
   const [mapSlow, setMapSlow] = useState(false);
+  const [flightsPanelOpen, setFlightsPanelOpen] = useState(false);
   const boardingCity = CITIES.find((city) => city.code === boardingCode) || CITIES[2];
   const destinationCity = CITIES.find((city) => city.code === destinationCode) || CITIES[0];
 
@@ -194,6 +195,51 @@ export default function IndiaMap({ boardingCode = 'MAA', destinationCode = 'DEL'
             <span>{city.name}</span>
           </button>
         ))}
+      </div>
+    </section>
+    <section className={`upcoming-flights-drawer ${flightsPanelOpen ? 'is-open' : ''}`} aria-label="Upcoming flights">
+      <button
+        className="upcoming-flights-toggle"
+        type="button"
+        aria-expanded={flightsPanelOpen}
+        onClick={() => setFlightsPanelOpen(open => !open)}
+      >
+        <span className="upcoming-flights-toggle__icon"><Plane size={16}/></span>
+        <span className="upcoming-flights-toggle__copy">
+          <strong>Upcoming Flights</strong>
+          <small>{upcomingFlightsLoading ? 'Loading live schedule…' : `${upcomingFlights.length} upcoming flight${upcomingFlights.length === 1 ? '' : 's'}`}</small>
+        </span>
+        {flightsPanelOpen ? <ChevronDown size={17}/> : <ChevronUp size={17}/>}
+      </button>
+      <div className="upcoming-flights-content" aria-hidden={!flightsPanelOpen}>
+        <div className="upcoming-flights-heading">
+          <span className="destination-city-kicker">LIVE DATABASE SCHEDULE</span>
+          <strong>All upcoming flights</strong>
+        </div>
+        {upcomingFlightsLoading ? <div className="upcoming-flights-state">Loading flight details…</div>
+          : upcomingFlightsError ? <div className="upcoming-flights-state upcoming-flights-error">{upcomingFlightsError}</div>
+          : upcomingFlights.length === 0 ? <div className="upcoming-flights-state">No upcoming flights are currently listed.</div>
+          : <div className="upcoming-flights-list">
+            {upcomingFlights.map(flight => (
+              <article className="upcoming-flight-row" key={flight.flight_id}>
+                <div className="upcoming-flight-row__top">
+                  <strong>{flight.flight_no}</strong>
+                  <span>{flight.airline}</span>
+                  <b>₹{Number(flight.price || 0).toLocaleString('en-IN')}</b>
+                </div>
+                <div className="upcoming-flight-route">
+                  <div><strong>{flight.from_airport_code}</strong><small>{flight.from_city}</small></div>
+                  <span className="upcoming-flight-route__line"/>
+                  <div className="upcoming-flight-route__destination"><strong>{flight.to_airport_code}</strong><small>{flight.to_city}</small></div>
+                </div>
+                <div className="upcoming-flight-meta">
+                  <span><CalendarDays size={11}/>{flight.departure_time?.replace('T', ' ').slice(0, 16) || 'Schedule pending'}</span>
+                  <span><Clock3 size={11}/>{flight.arrival_time?.slice(11, 16) || '—'}</span>
+                  <span><Users size={11}/>{flight.seats_available} seats</span>
+                </div>
+              </article>
+            ))}
+          </div>}
       </div>
     </section>
   </div>;
