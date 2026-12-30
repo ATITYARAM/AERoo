@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import IndiaMap from './components/IndiaMap';
+import AeroSystemHUD from './components/AeroSystemHUD.jsx';
 import Sidebar from './layout/Sidebar.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
@@ -281,6 +282,7 @@ function App() {
       </div>
       {page!=='map' && <footer className="footer"><span>© 2026 AERO Reservations</span><span>Designed for a smoother journey.</span></footer>}
     </main>
+    <AeroSystemHUD currentPage={page} onNavigate={go} />
   </div>;
 }
 
