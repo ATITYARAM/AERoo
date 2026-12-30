@@ -41,7 +41,7 @@ The system is designed as a simple airport-counter reservation tool. It is **not
 
 ## Repository structure
 
-```text
+<pre>
 AERoo/
 ├── .github/
 │   └── workflows/
@@ -78,7 +78,7 @@ AERoo/
 ├── index.html
 ├── package.json
 └── vite.config.js
-```
+</pre>
 
 The map's displayed city lists come from MySQL. `cityCoordinates.js` contains only map coordinates; it is not the source of the available-city lists.
 
@@ -167,16 +167,11 @@ The booking endpoint validates 1–6 passengers, rechecks the flight under a row
 
 Requires a supported Node.js installation and npm.
 
-```bash
-npm install
-npm run dev
-```
+**Start the frontend:** `npm install && npm run dev`
 
 Create a production build before submitting frontend changes:
 
-```bash
-npm run build
-```
+**Build the frontend:** `npm run build`
 
 The production frontend uses the configured API base in `src/App.jsx`. The API currently allows the deployed GitHub Pages origin. Local browser testing against production may require an explicitly approved CORS origin change; do not broadly open CORS.
 
@@ -184,10 +179,7 @@ The production frontend uses the configured API base in `src/App.jsx`. The API c
 
 Requires Java 21 and Maven.
 
-```bash
-cd backend
-mvn --batch-mode --no-transfer-progress verify
-```
+**Verify the backend:** `cd backend && mvn --batch-mode --no-transfer-progress verify`
 
 To run locally, provide the required datasource environment variables (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`) and a port if needed. Never put credentials in source control or paste them into chat.
 
