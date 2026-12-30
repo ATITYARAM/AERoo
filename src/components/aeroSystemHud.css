@@ -97,3 +97,16 @@
 .aero-record-empty,.aero-records-message{padding:16px;color:#7698aa;font:700 9px 'DM Sans',sans-serif;letter-spacing:1px}
 .aero-records-error{color:#ff9aa4}
 @media(max-width:620px){.aero-records-hud{width:96vw;height:88vh;padding:12px}.aero-record-table-heading{padding:10px}.aero-record-table td{padding:8px;font-size:9px}}
+
+/* Keep the action column aligned and visible while record data scrolls. */
+.aero-record-table-scroll{max-width:100%;max-height:300px;overflow:auto;position:relative;scrollbar-color:rgba(105,229,247,.35) rgba(5,13,25,.5);scrollbar-width:thin}
+.aero-record-table table.aero-record-data{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;white-space:nowrap}
+.aero-record-table .aero-record-data th,
+.aero-record-table .aero-record-data td{box-sizing:border-box}
+.aero-record-table .aero-record-data th.aero-record-action-column,
+.aero-record-table .aero-record-data td.aero-record-action-column{position:sticky;right:0;width:104px;min-width:104px;max-width:104px;text-align:center;z-index:1;border-left:1px solid rgba(105,229,247,.18);background:#0b1c2c}
+.aero-record-table .aero-record-data th.aero-record-action-column{z-index:3;background:#123047}
+.aero-record-table .aero-record-data td.aero-record-action-column{background:#0b1c2c}
+.aero-record-table tbody tr:hover td.aero-record-action-column{background:#102b3d}
+.aero-record-delete{display:inline-flex;align-items:center;justify-content:center;width:72px;min-width:72px}
+@media(max-width:620px){.aero-record-table-scroll{max-height:260px}.aero-record-table .aero-record-data th.aero-record-action-column,.aero-record-table .aero-record-data td.aero-record-action-column{width:88px;min-width:88px;max-width:88px}}

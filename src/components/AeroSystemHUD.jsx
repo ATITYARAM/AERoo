@@ -88,12 +88,12 @@ export default function AeroSystemHUD() {
                   <div className="aero-record-empty">NO RECORDS</div>
                 ) : (
                   <div className="aero-record-table-scroll">
-                    <table>
-                      <thead><tr>{columns.map(column => <th key={column}>{column.replaceAll('_', ' ')}</th>)}<th>ACTION</th></tr></thead>
+                    <table className="aero-record-data">
+                      <thead><tr>{columns.map(column => <th key={column}>{column.replaceAll('_', ' ')}</th>)}<th className="aero-record-action-column">ACTION</th></tr></thead>
                       <tbody>{rows.map((row, index) => (
                         <tr key={row.booking_id ?? row.flight_id ?? row.passenger_id ?? row.airport_id ?? index}>
                           {columns.map(column => <td key={column}>{displayValue(row[column])}</td>)}
-                          <td><button type="button" className="aero-record-delete" aria-label={`Delete control for record ${index + 1} in ${title}`} onClick={() => {}}>DELETE</button></td>
+                          <td className="aero-record-action-column"><button type="button" className="aero-record-delete" aria-label={`Delete control for record ${index + 1} in ${title}`} onClick={() => {}}>DELETE</button></td>
                         </tr>
                       ))}</tbody>
                     </table>
