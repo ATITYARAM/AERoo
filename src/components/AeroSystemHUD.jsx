@@ -11,6 +11,15 @@ const TABLES = [
   ['bookings', 'BOOKINGS'],
 ];
 
+const PRIMARY_KEYS = {
+  airports: 'airport_id',
+  boarding_available_cities: 'airport_id',
+  destination_available_cities: 'airport_id',
+  flights: 'flight_id',
+  passengers: 'passenger_id',
+  bookings: 'booking_id',
+};
+
 function displayValue(value) {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'object') return JSON.stringify(value);
@@ -22,19 +31,58 @@ export default function AeroSystemHUD() {
   const [records, setRecords] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [deleting, setDeleting] = useState('');
 
   const loadRecords = async () => {
     setLoading(true);
     setError('');
     try {
       const response = await fetch(`${API_BASE}/api/admin/records`, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`AERO API returned ${response.status}`);
-      const payload = await response.json();
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.detail || payload?.message || `AERO API returned ${response.status}`);
       setRecords(payload && typeof payload === 'object' ? payload : {});
     } catch (err) {
       setError(err.message || 'Unable to load live database records.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const deleteRecord = async (table, row) => {
+    const id = row?.[PRIMARY_KEYS[table]];
+    if (id === null || id === undefined) {
+      setError(`Cannot identify the primary key for this ${table} record.`);
+      return;
+    }
+
+    const label = `${table} #${id}`;
+    if (!window.confirm(`Permanently delete ${label} from the AERO database? This cannot be undone.`)) return;
+
+    const adminKey = window.prompt('Enter the AERO admin key to authorize this deletion:');
+    if (adminKey === null) return;
+    if (!adminKey.trim()) {
+      setError('An AERO admin key is required.');
+      return;
+    }
+
+    setDeleting(`${table}:${id}`);
+    setError('');
+    setMessage('');
+    try {
+      const response = await fetch(`${API_BASE}/api/admin/records/${encodeURIComponent(table)}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'X-AERO-ADMIN-KEY': adminKey.trim() },
+        cache: 'no-store',
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.detail || payload?.message || `Delete failed (${response.status})`);
+      setMessage(`${label} deleted successfully.`);
+      await loadRecords();
+    } catch (err) {
+      setError(err.message || `Unable to delete ${label}.`);
+    } finally {
+      setDeleting('');
     }
   };
 
@@ -75,6 +123,7 @@ export default function AeroSystemHUD() {
         <div className="aero-records-scroll">
           {loading && <div className="aero-records-message">LOADING LIVE RECORDS...</div>}
           {error && <div className="aero-records-message aero-records-error">{error}</div>}
+          {message && <div className="aero-records-message">{message}</div>}
           {!loading && !error && TABLES.map(([key, title]) => {
             const rows = Array.isArray(records[key]) ? records[key] : [];
             const columns = rows.length ? Object.keys(rows[0]) : [];
@@ -90,12 +139,25 @@ export default function AeroSystemHUD() {
                   <div className="aero-record-table-scroll">
                     <table className="aero-record-data">
                       <thead><tr>{columns.map(column => <th key={column}>{column.replaceAll('_', ' ')}</th>)}<th className="aero-record-action-column">ACTION</th></tr></thead>
-                      <tbody>{rows.map((row, index) => (
-                        <tr key={row.booking_id ?? row.flight_id ?? row.passenger_id ?? row.airport_id ?? index}>
-                          {columns.map(column => <td key={column}>{displayValue(row[column])}</td>)}
-                          <td className="aero-record-action-column"><button type="button" className="aero-record-delete" aria-label={`Delete control for record ${index + 1} in ${title}`} onClick={() => {}}>DELETE</button></td>
-                        </tr>
-                      ))}</tbody>
+                      <tbody>{rows.map((row, index) => {
+                        const id = row?.[PRIMARY_KEYS[key]];
+                        const rowKey = id ?? index;
+                        const deletingThisRow = deleting === `${key}:${id}`;
+                        return (
+                          <tr key={rowKey}>
+                            {columns.map(column => <td key={column}>{displayValue(row[column])}</td>)}
+                            <td className="aero-record-action-column">
+                              <button
+                                type="button"
+                                className="aero-record-delete"
+                                aria-label={`Delete record ${id ?? index + 1} from ${title}`}
+                                disabled={Boolean(deleting)}
+                                onClick={() => deleteRecord(key, row)}
+                              >{deletingThisRow ? 'DELETING…' : 'DELETE'}</button>
+                            </td>
+                          </tr>
+                        );
+                      })}</tbody>
                     </table>
                   </div>
                 )}
