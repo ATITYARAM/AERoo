@@ -163,7 +163,7 @@ export default function AeroSystemHUD({ currentPage = 'map', onNavigate }) {
                 const Icon = action.icon;
                 const active = currentPage === action.page;
                 return (
-                  <button className={\`aero-secret-hud-action \${active ? 'is-active' : ''}\`} type="button" key={action.page} onClick={() => navigate(action.page)}>
+                  <button className={'aero-secret-hud-action' + (active ? ' is-active' : '')} type="button" key={action.page} onClick={() => navigate(action.page)}>
                     <span className="aero-secret-hud-action-code">{action.code}</span>
                     <span className="aero-secret-hud-action-icon"><Icon size={19} strokeWidth={1.7} /></span>
                     <span className="aero-secret-hud-action-copy"><strong>{action.title}</strong><small>{action.description}</small></span>
