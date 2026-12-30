@@ -1,0 +1,33 @@
+name: AERO branch II build
+
+on:
+  push:
+    branches:
+      - II
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aero-branch-ii-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Google Maps preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch II
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build React application
+        run: npm run build

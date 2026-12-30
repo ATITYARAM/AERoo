@@ -32,7 +32,7 @@ The system is designed as a simple airport-counter reservation tool. It is **not
 | Layer | Technology |
 |---|---|
 | Frontend | React, Vite, JavaScript, CSS |
-| Map | MapLibre GL JS, OpenFreeMap Positron style |
+| Map | Google Maps JavaScript API with vector rendering (branch II) |
 | Icons | Lucide React |
 | Backend | Java 21, Spring Boot 4.2, Spring MVC, JDBC |
 | Database | Railway MySQL |
@@ -81,6 +81,16 @@ AERoo/
 </pre>
 
 The map's displayed city lists come from MySQL. `cityCoordinates.js` contains only map coordinates; it is not the source of the available-city lists.
+
+## Branch II — Google Maps renderer preview
+
+Branch `II` is an isolated map-renderer experiment. It uses the Google Maps JavaScript API with vector rendering while retaining AERO's existing India boundary emphasis, map camera restrictions, city-selection menus, upcoming-flights drawer, and booking workflow. It does not change `main` and is not deployed to the production GitHub Pages site.
+
+A Google Maps API key is required at runtime. Create a local `.env.local` file from `.env.example` and set `VITE_GOOGLE_MAPS_API_KEY`. Enable the Maps JavaScript API in the matching Google Cloud project. Google requires an API key and billing configuration for Maps JavaScript API usage; restrict the browser key by HTTP referrer and by API to the Maps JavaScript API. Do not commit the key. The map displays a configuration message when the variable is missing.
+
+Use `http://localhost:5173/*` as a development HTTP-referrer restriction and `https://atityaram.github.io/*` for the deployed site, if/when this branch is approved for deployment. The dedicated `.github/workflows/branch-ii-build.yml` workflow only builds branch `II`; it does not publish the branch to GitHub Pages.
+
+Google's current documentation: [API key setup](https://developers.google.com/maps/documentation/javascript/get-api-key), [vector rendering](https://developers.google.com/maps/documentation/javascript/map-rendering-type), and [usage and billing](https://developers.google.com/maps/documentation/javascript/usage-and-billing).
 
 ## Frontend routes
 
