@@ -306,3 +306,80 @@
   .aero-record-table th{padding:9px 8px}
   .aero-record-table td{padding:8px}
 }
+
+
+/* Readability pass: crisp typography, stronger contrast, restrained glow. */
+.aero-records-brand b{
+  color:#effbff;
+  font-size:11px;
+  letter-spacing:1.55px;
+  text-shadow:none;
+}
+.aero-records-brand small{
+  color:#9ac5d6;
+  font-size:8px;
+  letter-spacing:1.1px;
+}
+.aero-records-live{
+  color:#b5e7f2;
+  font-size:9px;
+  text-shadow:none;
+}
+.aero-records-live span{
+  color:#a7cbd9;
+  border-color:rgba(143,208,228,.32);
+  font-size:8px;
+}
+.aero-record-table-heading{
+  background:#0c263a;
+  border-bottom-color:rgba(125,208,232,.3);
+}
+.aero-record-table-heading h2{
+  color:#d8f6ff;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1.25px;
+  text-shadow:none;
+}
+.aero-record-table-heading span{
+  color:#a8d4e4;
+  font-size:9px;
+  font-weight:700;
+  text-shadow:none;
+}
+.aero-record-table th{
+  color:#b7dbe8;
+  background:#123047;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.65px;
+  text-shadow:none;
+}
+.aero-record-table td{
+  color:#e0edf3;
+  font-size:11px;
+  font-weight:500;
+  text-shadow:none;
+}
+.aero-record-table tbody tr:hover{
+  background:rgba(32,160,195,.07);
+}
+.aero-record-table,
+.aero-record-table:hover{
+  box-shadow:inset 0 1px rgba(190,240,255,.035);
+}
+.aero-records-scroll{
+  scrollbar-color:rgba(145,207,226,.55) rgba(5,13,25,.65);
+}
+.aero-records-hud{
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+@media(max-width:620px){
+  .aero-records-brand b{font-size:10px}
+  .aero-records-brand small{font-size:7px}
+  .aero-record-table-heading h2{font-size:11px}
+  .aero-record-table-heading span{font-size:8px}
+  .aero-record-table th{font-size:8px}
+  .aero-record-table td{font-size:10px}
+}
