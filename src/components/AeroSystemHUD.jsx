@@ -73,7 +73,7 @@ export default function AeroSystemHUD() {
         <span className="aero-secret-hud-corner aero-secret-hud-corner--br" aria-hidden="true" />
         <div className="aero-records-topbar">
           <div className="aero-records-brand"><span className="aero-records-mark">A</span><span><b>AERO // DATABASE INTERFACE</b><small>SECURE SYSTEMS MONITOR · LIVE DATA STREAM</small></span></div>
-          <div className="aero-records-live"><i /> SYSTEM ONLINE <span>CTRL + SHIFT + U</span></div>
+          <div className="aero-records-live"><i /> SYSTEM ONLINE</div>
         </div>
         <div className="aero-records-scroll">
           {loading && <div className="aero-records-message">LOADING LIVE RECORDS...</div>}
