@@ -45,8 +45,10 @@ The system is designed as a simple airport-counter reservation tool. It is **not
 AERoo/
 ├── .github/
 │   └── workflows/
-│       ├── deploy.yml                 # GitHub Pages build and deployment
-│       └── backend-ci.yml             # Maven verification for backend changes
+│       ├── deploy.yml                 # Production GitHub Pages deployment (main only)
+│       ├── backend-ci.yml             # Maven verification for backend changes
+│       └── branch-ii-build.yml        # Build-only check for Google Maps branch II
+├── .env.example                       # Google Maps key template (no real key)
 ├── backend/
 │   ├── src/main/java/com/aero/
 │   │   ├── airports/                  # Airport and map-menu APIs
@@ -233,7 +235,7 @@ Backend health: https://aero-api-production-4ea0a17b.up.railway.app/api/health
 First read the root README.md and backend/README.md. Inspect the latest main branch and the actual files before proposing or making edits. Do not assume the repository is at an older state.
 
 PROJECT PURPOSE
-AERO is a small airport-counter flight reservation and booking management system for a student team. Frontend: React + Vite + CSS + MapLibre GL JS. Backend: Java 21 + Spring Boot 4.2 + JDBC. Database: Railway MySQL. Frontend hosting: GitHub Pages. Backend hosting: Railway.
+AERO is a small airport-counter flight reservation and booking management system for a student team. Frontend: React + Vite + CSS; branch II uses the Google Maps JavaScript API with vector rendering. Backend: Java 21 + Spring Boot 4.2 + JDBC. Database: Railway MySQL. Frontend hosting: GitHub Pages. Backend hosting: Railway.
 
 CURRENT WORKING FEATURES
 - India map with separate Boarding Menu and Destination City panels.
@@ -252,7 +254,7 @@ CURRENT WORKING FEATURES
 
 MAIN FRONTEND FILES
 - src/App.jsx: application state, routes, API calls, 90-day date window, search and booking flow.
-- src/components/IndiaMap.jsx: map, city menus and upcoming-flight drawer.
+- src/components/IndiaMap.jsx: Google Maps vector map, India boundary, city menus and upcoming-flight drawer (branch II).
 - src/components/map/data/cityCoordinates.js: map coordinate lookup only.
 - src/pages/SearchPage.jsx
 - src/pages/ResultsPage.jsx
@@ -260,6 +262,7 @@ MAIN FRONTEND FILES
 - src/pages/ConfirmationPage.jsx
 - src/pages/BookingsPage.jsx
 - src/layout/Sidebar.jsx
+- .env.example: placeholder for the Google Maps browser API key; never put a real key here.
 - src/styles.css
 
 BACKEND FILES
